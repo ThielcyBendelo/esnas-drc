@@ -247,7 +247,7 @@ const products = [
 
       
             {/* ================= 1. SECTION HERO COMPACTE ================= */}
-      <section className="hero-section relative overflow-hidden border-b border-slate-800 bg-[#090d16] pt-18 text-white sm:pt-16">
+      <section className="hero-section relative overflow-hidden border-b border-slate-800 bg-[#090d16] pt-22 text-white sm:pt-16">
         <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
           
           {/* Barre d'onglets ultra-compacte */}

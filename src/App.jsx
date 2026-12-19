@@ -28,6 +28,9 @@ import DashboardPage from './pages/DashboardPage';
 import PartnersPage from './pages/PartnersPage';
 import PayPalReturnPage from './pages/PayPalReturnPage';
 import PacksCataloguePage from './pages/PacksCataloguePage';
+// Ajoutez cette ligne avec vos autres imports de pages en haut de src/App.jsx
+import NotificationsPage from './pages/NotificationsPage';
+
 
 // =========================================================================
 // 2. UTILITAIRES DE NAVIGATION & FLUIDITÉ (Dossier src/components/)
@@ -90,6 +93,8 @@ const AnimatedRoutes = () => {
         <Route path="/partenaires-garanties" element={<PageTransition><PartnersPage /></PageTransition>} />
         <Route path="/verification-hopital" element={<PageTransition><HospitalVerifyPage /></PageTransition>} />
         <Route path="/hopital/verifier" element={<PageTransition><HospitalVerifyPage /></PageTransition>} />
+        <Route 
+  path="/notifications" element={<PageTransition><NotificationsPage /></PageTransition>} />
         
         {/* --- ACCÈS SÉCURISÉS --- */}
         <Route path="/login" element={<PageTransition><SecureLogin /></PageTransition>} />

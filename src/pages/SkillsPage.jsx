@@ -58,7 +58,7 @@ export default function ClaimsDeclarationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-white flex flex-col antialiased font-sans">
+    <div className="min-h-screen bg-[#090d16] text-white flex flex-col antialiased font-sans pb-24">
       
       {/* ================= 1. MINI NAVBAR CONTEXTUELLE (MOBILE & DESKTOP) ================= */}
       <header className="sticky top-0 z-50 bg-[#090d16]/95 backdrop-blur-md border-b border-slate-800/90">

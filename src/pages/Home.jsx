@@ -251,7 +251,7 @@ const products = [
         <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
           
           {/* Barre d'onglets ultra-compacte */}
-          <div className="mb-2 overflow-x-auto border-b border-slate-800/90 pb-1 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="mb-2 overflow-x-auto border-b b0!order-slate-800/90 pb-1 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <div className="flex gap-1.5 pb-0.5">
               {products.map((item, index) => {
                 const Icon = item.icon;

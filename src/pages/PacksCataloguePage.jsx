@@ -82,7 +82,7 @@ const PacksCataloguePage = () => {
   };
 
  return (
-<div className="min-h-screen bg-[#090d16] text-white flex flex-col font-sans selection:bg-[#CE1126] selection:text-white pb-20 lg:pb-0">
+<div className="min-h-screen bg-[#090d16] text-white flex flex-col font-sans selection:bg-[#CE1126] selection:text-white pb-24">
   
     {/* ================= EN-TÊTE FINTECH COMPACT & STRUCTURÉ ================= */}
   <header className="relative bg-[#090d16] border-b border-slate-800/80 pt-5 sm:pt-8 pb-5 px-4 sm:px-6">

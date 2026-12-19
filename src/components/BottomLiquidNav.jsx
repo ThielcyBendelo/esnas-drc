@@ -5,15 +5,19 @@ import {
   FaHome, 
   FaCalculator, 
   FaExclamationTriangle, 
+  FaThLarge, 
+  FaBell,
   FaUserShield 
 } from 'react-icons/fa';
 import { useNavigation } from '../contexts/NavigationContext';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Accueil', path: '/', icon: FaHome },
+  { id: 'catalogue', label: 'Packs', path: '/packs-micro', icon: FaThLarge },
   { id: 'simulateur', label: 'Devis', path: '/simulateur', icon: FaCalculator },
   { id: 'sinistre', label: 'Sinistre', path: '/declaration-sinistre', icon: FaExclamationTriangle },
-  { id: 'login', label: 'Connexion', path: '/login', icon: FaUserShield },
+  { id: 'notifications', label: 'Notifications', path: '/notifications', icon: FaBell, badge: 3 },
+  { id: 'login', label: 'Profil', path: '/login', icon: FaUserShield },
 ];
 
 const BottomLiquidNav = () => {
@@ -26,20 +30,16 @@ const BottomLiquidNav = () => {
     return null;
   }
   
-    // Masquer si le menu mobile est ouvert, ou sur le dashboard / pages d'authentification
-    if (
-      location.pathname.startsWith('/dashboard') ||
-      location.pathname === '/login' ||
-      location.pathname === '/register' ||
-       location.pathname === '/work' ||
-    location.pathname === '/packs-micro' ||
-    location.pathname === '/simulateur' ||
-    location.pathname === '/declaration-sinistre'
-    ) {
-      return null;
-    }
+  // Masquer si le menu mobile est ouvert, ou sur le dashboard / pages d'authentification
+  if (
+    location.pathname.startsWith('/dashboard') ||
+    location.pathname === '/login' ||
+    location.pathname === '/register' 
+  ) {
+    return null;
+  }
 
-    return (
+  return (
     <AnimatePresence>
       {!isNavbarOpen && (
         <motion.div
@@ -52,7 +52,7 @@ const BottomLiquidNav = () => {
           <nav
             aria-label="Navigation rapide"
             className="relative flex items-stretch justify-between w-full rounded-none
-                       bg-[#090d16]/90 backdrop-blur-2xl backdrop-saturate-150
+                       bg-[#090d16]/95 backdrop-blur-2xl backdrop-saturate-150
                        border-t border-white/15
                        shadow-[0_-10px_30px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.18)]
                        pb-[env(safe-area-inset-bottom)]"
@@ -75,7 +75,7 @@ const BottomLiquidNav = () => {
                   key={item.id}
                   type="button"
                   onClick={() => navigate(item.path)}
-                  className={`relative flex-1 flex flex-col items-center justify-center py-2.5 px-1 rounded-none transition-colors duration-200 focus:outline-none group ${
+                  className={`relative flex-1 flex flex-col items-center justify-center py-2.5 px-0.5 rounded-none transition-colors duration-200 focus:outline-none group ${
                     isActive ? 'text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -91,15 +91,29 @@ const BottomLiquidNav = () => {
                   )}
 
                   <div className="relative z-10 flex flex-col items-center gap-1">
-                    <Icon
-                      size={16}
-                      className={`transition-transform duration-200 ${
-                        isActive
-                          ? 'text-white scale-110'
-                          : 'text-slate-400 group-hover:scale-105 group-hover:text-white'
-                      }`}
-                    />
-                    <span className="text-[9.5px] font-black uppercase tracking-wider leading-none">
+                    <div className="relative">
+                      <Icon
+                        size={15}
+                        className={`transition-transform duration-200 ${
+                          isActive
+                            ? 'text-white scale-110'
+                            : 'text-slate-400 group-hover:scale-105 group-hover:text-white'
+                        }`}
+                      />
+                      {/* Badge compteur de notifications */}
+                      {item.badge > 0 && (
+                        <span
+                          className={`absolute -top-1.5 -right-2 flex h-3.5 min-w-[14px] items-center justify-center rounded-full px-1 text-[8px] font-black leading-none ${
+                            isActive
+                              ? 'bg-[#FDD100] text-[#090d16]'
+                              : 'bg-[#CE1126] text-white ring-1 ring-[#090d16]'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[8.5px] font-black uppercase tracking-tight leading-none">
                       {item.label}
                     </span>
                   </div>

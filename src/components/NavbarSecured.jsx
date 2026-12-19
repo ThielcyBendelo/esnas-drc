@@ -275,29 +275,41 @@ export default function NavbarSecured() {
             </MotionDiv>
           </div>
 
-          {/* Centre : Barre de Recherche Instantanée (Sans catégories sur la navbar) */}
-          <div className="flex-1 max-w-xl mx-auto px-1 sm:px-3">
-            <div
-              onClick={() => setSearchOpen(true)}
-              className="relative flex items-center w-full bg-[#111827] border border-slate-800 hover:border-[#CE1126]/70 focus-within:border-[#CE1126] transition-colors cursor-text"
-            >
-              <FaSearch className="ml-3 text-slate-400 text-xs shrink-0" />
-              <input
-                type="text"
-                value={searchQuery}
-                onFocus={() => setSearchOpen(true)}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  if (!searchOpen) setSearchOpen(true);
-                }}
-                placeholder="Rechercher un contrat, pack santé, auto, scolaire..."
-                className="w-full bg-transparent px-3 py-2 text-xs sm:text-sm font-semibold text-white placeholder-slate-500 outline-none"
-              />
-              <span className="hidden sm:inline-block mr-2 px-2 py-0.5 bg-[#090d16] border border-slate-800 text-[9px] font-black uppercase tracking-wider text-slate-400 shrink-0">
-                Rechercher
-              </span>
-            </div>
-          </div>
+          {/* Centre : Icône seule sur mobile, Barre complète dès sm: (640px+) */}
+<div className="flex items-center justify-end sm:justify-center sm:flex-1 max-w-xl mx-auto px-1 sm:px-3">
+  
+  {/* Version Mobile (< 640px) : Bouton icône uniquement */}
+  <button
+    type="button"
+    onClick={() => setSearchOpen(true)}
+    aria-label="Rechercher"
+    className="flex sm:hidden h-9 w-9 items-center justify-center bg-[#111827] border border-slate-800 hover:border-[#CE1126]/70 text-slate-300 hover:text-white transition-colors shrink-0"
+  >
+    <FaSearch className="text-xs" />
+  </button>
+
+  {/* Version Desktop / Tablette (640px+) : Barre de recherche complète */}
+  <div
+    onClick={() => setSearchOpen(true)}
+    className="hidden sm:flex relative items-center w-full bg-[#111827] border border-slate-800 hover:border-[#CE1126]/70 focus-within:border-[#CE1126] transition-colors cursor-text"
+  >
+    <FaSearch className="ml-3 text-slate-400 text-xs shrink-0" />
+    <input
+      type="text"
+      value={searchQuery}
+      onFocus={() => setSearchOpen(true)}
+      onChange={(e) => {
+        setSearchQuery(e.target.value);
+        if (!searchOpen) setSearchOpen(true);
+      }}
+      placeholder="Rechercher un contrat, pack santé, auto, scolaire..."
+      className="w-full bg-transparent px-3 py-2 text-sm font-semibold text-white placeholder-slate-500 outline-none"
+    />
+    <span className="mr-2 px-2 py-0.5 bg-[#090d16] border border-slate-800 text-[9px] font-black uppercase tracking-wider text-slate-400 shrink-0">
+      Rechercher
+    </span>
+  </div>
+</div>
 
           {/* Droite : Actions rapides & Profil Utilisateur */}
           <div className="flex items-center gap-2 shrink-0">

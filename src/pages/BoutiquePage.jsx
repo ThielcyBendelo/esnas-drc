@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { insurancePacks, CATEGORIES_DATA } from '../data/insurancePacks';
+import { useTheme } from '../contexts/ThemeContext';
 import { 
   FaShieldAlt, FaHeartbeat, FaCar, FaGraduationCap, 
   FaPlane, FaCheckCircle, FaShoppingCart, FaHome,
@@ -16,6 +17,7 @@ import {
 export default function BoutiquePage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { theme } = useTheme();
 
   const [activeFilter, setActiveFilter] = useState("Tous");
   const [searchQuery, setSearchQuery] = useState("");
@@ -23,6 +25,7 @@ export default function BoutiquePage() {
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
   const [selectedPack, setSelectedPack] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState("mpesa");
+
 
   useEffect(() => {
     const state = location.state;
@@ -112,23 +115,40 @@ const getCategoryIcon = (category) => {
     });
   };
 
-  // Sidebar réutilisable (Desktop fixe + Mobile drawer)
+    // Sidebar réutilisable (Desktop fixe + Mobile drawer)
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-[#090d16] text-white select-none">
-      
+    <div
+      className={`flex flex-col h-full select-none transition-colors duration-300 ${
+        theme === 'light'
+          ? 'bg-white text-slate-900 border-r border-slate-200'
+          : 'bg-[#090d16] text-white'
+      }`}
+    >
       {/* 1. HAUT FIXE : Logo + Bouton Accueil (NE SCROLLE PAS) */}
-      <div className="p-3.5 pb-2 shrink-0 space-y-3 border-b border-slate-800/80">
+      <div
+        className={`p-3.5 pb-2 shrink-0 space-y-3 border-b ${
+          theme === 'light' ? 'border-slate-200' : 'border-slate-800/80'
+        }`}
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#CE1126] inline-block" />
-            <span className="text-xs font-black uppercase tracking-[0.2em] text-white">
+            <span
+              className={`text-xs font-black uppercase tracking-[0.2em] ${
+                theme === 'light' ? 'text-slate-900' : 'text-white'
+              }`}
+            >
               ESNAS <span className="text-[#CE1126]">PACKS</span>
             </span>
           </div>
           <button
             type="button"
             onClick={() => setIsMobileSidebarOpen(false)}
-            className="lg:hidden p-1.5 text-slate-400 hover:text-white bg-[#111827] border border-slate-800"
+            className={`lg:hidden p-1.5 border transition-colors ${
+              theme === 'light'
+                ? 'text-slate-600 hover:text-slate-950 bg-slate-100 border-slate-200'
+                : 'text-slate-400 hover:text-white bg-[#111827] border-slate-800'
+            }`}
           >
             <FaTimes size={12} />
           </button>
@@ -138,7 +158,11 @@ const getCategoryIcon = (category) => {
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="w-full flex items-center gap-2 px-3 py-2 bg-[#111827] hover:bg-[#CE1126] border border-slate-800 hover:border-[#CE1126] text-[11px] font-black uppercase tracking-wider text-slate-200 hover:text-white transition-colors cursor-pointer"
+          className={`w-full flex items-center gap-2 px-3 py-2 border text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+            theme === 'light'
+              ? 'bg-slate-100 hover:bg-[#CE1126] border-slate-200 hover:border-[#CE1126] text-slate-800 hover:text-white'
+              : 'bg-[#111827] hover:bg-[#CE1126] border-slate-800 hover:border-[#CE1126] text-slate-200 hover:text-white'
+          }`}
         >
           <FaHome className="text-xs" />
           <span>Accueil Plateforme</span>
@@ -147,16 +171,20 @@ const getCategoryIcon = (category) => {
 
       {/* 2. MILIEU SCROLLABLE : Liste des catégories (PREND TOUT L'ESPACE VIDE) */}
       <div className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-1.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-500 px-1 mb-2">
+        <p
+          className={`text-[9px] font-black uppercase tracking-[0.18em] px-1 mb-2 ${
+            theme === 'light' ? 'text-slate-500' : 'text-slate-500'
+          }`}
+        >
           Branches d&apos;Assurance ({insurancePacks.length})
         </p>
-        
+
         <div className="space-y-1">
           {categories.map((cat) => {
             const Icon = cat.icon;
             const isActive = activeFilter === cat.name;
             const count =
-              cat.name === "Tous"
+              cat.name === 'Tous'
                 ? insurancePacks.length
                 : insurancePacks.filter((p) => p.category === cat.name).length;
 
@@ -170,15 +198,25 @@ const getCategoryIcon = (category) => {
                 }}
                 className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 text-left text-[11px] font-bold border transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#CE1126]/15 border-[#CE1126] text-white shadow-sm'
-                    : 'bg-[#111827]/50 border-slate-800/80 text-slate-400 hover:text-white hover:border-slate-700'
+                    ? theme === 'light'
+                      ? 'bg-[#CE1126]/10 border-[#CE1126] text-slate-900 shadow-sm'
+                      : 'bg-[#CE1126]/15 border-[#CE1126] text-white shadow-sm'
+                    : theme === 'light'
+                      ? 'bg-slate-50/70 border-slate-200/80 text-slate-600 hover:text-slate-950 hover:border-slate-300 hover:bg-slate-100'
+                      : 'bg-[#111827]/50 border-slate-800/80 text-slate-400 hover:text-white hover:border-slate-700'
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <Icon className={`${cat.color} shrink-0 text-xs`} />
                   <span className="truncate">{cat.name}</span>
                 </span>
-                <span className="text-[9px] font-mono px-1.5 py-0.5 bg-[#090d16] text-slate-300 shrink-0">
+                <span
+                  className={`text-[9px] font-mono px-1.5 py-0.5 shrink-0 ${
+                    theme === 'light'
+                      ? 'bg-white border border-slate-200 text-slate-700'
+                      : 'bg-[#090d16] text-slate-300'
+                  }`}
+                >
                   {count}
                 </span>
               </button>
@@ -188,11 +226,21 @@ const getCategoryIcon = (category) => {
       </div>
 
       {/* 3. PIED DU SIDEBAR : Toujours collé en bas de l'écran */}
-      <div className="shrink-0 p-3.5 border-t border-slate-800 bg-[#050811] space-y-2">
+      <div
+        className={`shrink-0 p-3.5 border-t space-y-2 ${
+          theme === 'light'
+            ? 'border-slate-200 bg-slate-50'
+            : 'border-slate-800 bg-[#050811]'
+        }`}
+      >
         <button
           type="button"
           onClick={() => navigate('/work')}
-          className="w-full flex items-center justify-between px-3 py-2 bg-[#111827] hover:bg-slate-800 border border-slate-800 text-[10px] font-black uppercase tracking-wider text-slate-200 transition-colors cursor-pointer"
+          className={`w-full flex items-center justify-between px-3 py-2 border text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+            theme === 'light'
+              ? 'bg-white hover:bg-slate-100 border-slate-200 text-slate-800'
+              : 'bg-[#111827] hover:bg-slate-800 border-slate-800 text-slate-200'
+          }`}
         >
           <span className="flex items-center gap-2">
             <FaCalculator className="text-[#00A3E0]" /> Devis Sur-Mesure
@@ -201,7 +249,7 @@ const getCategoryIcon = (category) => {
         </button>
 
         <div className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-slate-500 pt-1">
-          <FaLock className="text-emerald-400" />
+          <FaLock className="text-emerald-500" />
           <span>Agrément ARCA • RDC</span>
         </div>
       </div>
@@ -251,11 +299,17 @@ const getCategoryIcon = (category) => {
 
 
 
-      {/* ================= 2. CONTENU PRINCIPAL (DÉCALÉ DE w-64 SUR DESKTOP) ================= */}
+            {/* ================= 2. CONTENU PRINCIPAL (DÉCALÉ DE w-64 SUR DESKTOP) ================= */}
       <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
         
         {/* MINI NAVBAR STICKY MODERNE */}
-        <header className="sticky top-0 z-30 bg-[#090d16]/95 backdrop-blur-md border-b border-slate-800">
+        <header
+          className={`sticky top-0 z-30 backdrop-blur-md border-b transition-colors duration-300 ${
+            theme === 'light'
+              ? 'bg-white/95 border-slate-200 shadow-sm'
+              : 'bg-[#090d16]/95 border-slate-800'
+          }`}
+        >
           <div className="px-3 sm:px-6 h-13 sm:h-14 flex items-center justify-between gap-2.5">
             
             {/* Gauche : Menu mobile + Accueil + Titre */}
@@ -263,7 +317,11 @@ const getCategoryIcon = (category) => {
               <button
                 type="button"
                 onClick={() => setIsMobileSidebarOpen(true)}
-                className="lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 bg-[#111827] border border-slate-800 hover:border-[#CE1126] text-white text-[10px] font-black uppercase tracking-wider"
+                className={`lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 border text-[10px] font-black uppercase tracking-wider transition-colors ${
+                  theme === 'light'
+                    ? 'bg-slate-100 border-slate-300 hover:border-[#CE1126] text-slate-900'
+                    : 'bg-[#111827] border-slate-800 hover:border-[#CE1126] text-white'
+                }`}
               >
                 <FaBars size={12} className="text-[#CE1126]" />
                 <span>Catégories</span>
@@ -272,7 +330,11 @@ const getCategoryIcon = (category) => {
               <button
                 type="button"
                 onClick={() => navigate('/')}
-                className="lg:hidden p-2 bg-[#111827] border border-slate-800 text-slate-300 hover:text-white"
+                className={`lg:hidden p-2 border transition-colors ${
+                  theme === 'light'
+                    ? 'bg-slate-100 border-slate-300 text-slate-700 hover:text-slate-950 hover:border-[#CE1126]'
+                    : 'bg-[#111827] border-slate-800 text-slate-300 hover:text-white'
+                }`}
                 title="Retour à l'accueil"
               >
                 <FaHome size={12} />
@@ -282,7 +344,11 @@ const getCategoryIcon = (category) => {
                 <span className="text-[9px] font-black uppercase tracking-[0.18em] text-[#CE1126] block leading-none">
                   Catalogue Micro-Assurance RDC
                 </span>
-                <h1 className="text-xs sm:text-sm font-black uppercase tracking-wider text-white truncate mt-0.5">
+                <h1
+                  className={`text-xs sm:text-sm font-black uppercase tracking-wider truncate mt-0.5 ${
+                    theme === 'light' ? 'text-slate-900' : 'text-white'
+                  }`}
+                >
                   {activeFilter === "Tous" ? "Toutes les Formules" : activeFilter}
                 </h1>
               </div>
@@ -303,8 +369,14 @@ const getCategoryIcon = (category) => {
             </div>
           </div>
 
-          {/* Barre horizontale rapide des catégories sur Mobile/Tablet */}
-          <div className="lg:hidden flex overflow-x-auto gap-1.5 px-3 py-2 border-t border-slate-800/80 bg-[#050811] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                   {/* Barre horizontale rapide des catégories sur Mobile/Tablet */}
+          <div
+            className={`lg:hidden flex overflow-x-auto gap-1.5 px-3 py-2 border-t transition-colors duration-300 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
+              theme === 'light'
+                ? 'border-slate-200 bg-slate-50'
+                : 'border-slate-800/80 bg-[#050811]'
+            }`}
+          >
             {categories.map((cat) => (
               <button
                 key={cat.name}
@@ -313,7 +385,9 @@ const getCategoryIcon = (category) => {
                 className={`shrink-0 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider border transition-colors ${
                   activeFilter === cat.name
                     ? 'bg-[#CE1126] border-[#CE1126] text-white'
-                    : 'bg-[#111827] border-slate-800 text-slate-400'
+                    : theme === 'light'
+                      ? 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                      : 'bg-[#111827] border-slate-800 text-slate-400'
                 }`}
               >
                 {cat.name}
@@ -322,22 +396,51 @@ const getCategoryIcon = (category) => {
           </div>
         </header>
 
-        {/* GRILLE COMPACTE DES PACKS */}
+                {/* GRILLE COMPACTE DES PACKS */}
         <main className="flex-grow px-3 sm:px-6 py-4 sm:py-6">
-          
           {/* Bandeau d'état */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 bg-[#111827] border border-slate-800 px-3.5 py-2.5">
-            <p className="text-[11px] sm:text-xs text-slate-300 font-medium">
-              Souscription immédiate en <span className="text-white font-bold">USD</span> via Mobile Money ou Carte Diaspora. Attestation QR Code instantanée.
+          <div
+            className={`mb-4 flex flex-wrap items-center justify-between gap-2 border px-3.5 py-2.5 transition-colors duration-300 ${
+              theme === 'light'
+                ? 'bg-white border-slate-200 shadow-sm'
+                : 'bg-[#111827] border-slate-800'
+            }`}
+          >
+            <p
+              className={`text-[11px] sm:text-xs font-medium ${
+                theme === 'light' ? 'text-slate-600' : 'text-slate-300'
+              }`}
+            >
+              Souscription immédiate en{' '}
+              <span className={`font-bold ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
+                USD
+              </span>{' '}
+              via Mobile Money ou Carte Diaspora. Attestation QR Code instantanée.
             </p>
-            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-[#090d16] border border-slate-800 text-[#00A3E0]">
+            <span
+              className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 border text-[#00A3E0] ${
+                theme === 'light'
+                  ? 'bg-slate-50 border-slate-200'
+                  : 'bg-[#090d16] border-slate-800'
+              }`}
+            >
               {filteredPacks.length} pack{filteredPacks.length > 1 ? 's' : ''} affiché{filteredPacks.length > 1 ? 's' : ''}
             </span>
           </div>
 
           {filteredPacks.length === 0 ? (
-            <div className="bg-[#111827] border border-slate-800 p-10 text-center space-y-3">
-              <p className="text-xs font-black uppercase tracking-wider text-slate-400">
+            <div
+              className={`border p-10 text-center space-y-3 transition-colors duration-300 ${
+                theme === 'light'
+                  ? 'bg-white border-slate-200 shadow-sm'
+                  : 'bg-[#111827] border-slate-800'
+              }`}
+            >
+              <p
+                className={`text-xs font-black uppercase tracking-wider ${
+                  theme === 'light' ? 'text-slate-500' : 'text-slate-400'
+                }`}
+              >
                 Aucun pack ne correspond à votre recherche.
               </p>
               <button
@@ -356,27 +459,48 @@ const getCategoryIcon = (category) => {
               {filteredPacks.map((pack) => (
                 <div
                   key={pack.id}
-                  className={`bg-[#111827] border ${
-                    pack.isPopular ? 'border-[#CE1126]' : 'border-slate-800 hover:border-slate-600'
-                  } p-4 flex flex-col justify-between transition-all duration-200 rounded-none shadow-lg relative`}
+                  className={`border ${
+                    pack.isPopular
+                      ? 'border-[#CE1126]'
+                      : theme === 'light'
+                        ? 'border-slate-200 hover:border-slate-400'
+                        : 'border-slate-800 hover:border-slate-600'
+                  } ${
+                    theme === 'light'
+                      ? 'bg-white shadow-sm hover:shadow-md'
+                      : 'bg-[#111827] shadow-lg'
+                  } p-4 flex flex-col justify-between transition-all duration-200 rounded-none relative`}
                 >
                   <div>
                     {/* En-tête de la carte */}
                     <div className="flex items-start justify-between gap-2 mb-2.5">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-8 h-8 bg-[#090d16] border border-slate-800 flex items-center justify-center shrink-0">
+                        <div
+                          className={`w-8 h-8 border flex items-center justify-center shrink-0 ${
+                            theme === 'light'
+                              ? 'bg-slate-50 border-slate-200'
+                              : 'bg-[#090d16] border-slate-800'
+                          }`}
+                        >
                           {getCategoryIcon(pack.category)}
                         </div>
                         <div className="min-w-0">
-                          <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block truncate">
+                          <span
+                            className={`text-[9px] font-black uppercase tracking-widest block truncate ${
+                              theme === 'light' ? 'text-slate-500' : 'text-slate-400'
+                            }`}
+                          >
                             {pack.category}
                           </span>
-                          <h2 className="text-xs sm:text-sm font-black text-white uppercase tracking-tight truncate">
+                          <h2
+                            className={`text-xs sm:text-sm font-black uppercase tracking-tight truncate ${
+                              theme === 'light' ? 'text-slate-900' : 'text-white'
+                            }`}
+                          >
                             {pack.name}
                           </h2>
                         </div>
                       </div>
-
                       {pack.isPopular && (
                         <span className="shrink-0 px-2 py-0.5 bg-[#CE1126] text-white text-[8px] font-black uppercase tracking-widest flex items-center gap-1">
                           <FaStar size={8} /> Populaire
@@ -384,21 +508,43 @@ const getCategoryIcon = (category) => {
                       )}
                     </div>
 
-                    <p className="text-[11px] text-slate-400 leading-snug mb-3 line-clamp-2">
+                    <p
+                      className={`text-[11px] leading-snug mb-3 line-clamp-2 ${
+                        theme === 'light' ? 'text-slate-600' : 'text-slate-400'
+                      }`}
+                    >
                       {pack.tagline}
                     </p>
 
                     {/* Bloc Prix & Plafond */}
-                    <div className="bg-[#090d16] border border-slate-800/90 px-3 py-2 mb-3 flex items-baseline justify-between gap-2">
+                    <div
+                      className={`border px-3 py-2 mb-3 flex items-baseline justify-between gap-2 ${
+                        theme === 'light'
+                          ? 'bg-slate-50 border-slate-200'
+                          : 'bg-[#090d16] border-slate-800/90'
+                      }`}
+                    >
                       <div>
-                        <span className="text-lg sm:text-xl font-black text-white">
+                        <span
+                          className={`text-lg sm:text-xl font-black ${
+                            theme === 'light' ? 'text-slate-900' : 'text-white'
+                          }`}
+                        >
                           {pack.price} $
                         </span>
-                        <span className="text-[10px] text-slate-400 font-bold ml-1">
+                        <span
+                          className={`text-[10px] font-bold ml-1 ${
+                            theme === 'light' ? 'text-slate-500' : 'text-slate-400'
+                          }`}
+                        >
                           {pack.period}
                         </span>
                       </div>
-                      <span className="text-[9px] font-bold text-emerald-400 text-right">
+                      <span
+                        className={`text-[9px] font-bold text-right ${
+                          theme === 'light' ? 'text-emerald-600' : 'text-emerald-400'
+                        }`}
+                      >
                         {pack.coverageLimit}
                       </span>
                     </div>
@@ -406,8 +552,17 @@ const getCategoryIcon = (category) => {
                     {/* Liste compacte des garanties */}
                     <ul className="space-y-1.5 mb-4">
                       {pack.features.map((feat, i) => (
-                        <li key={i} className="flex items-start gap-2 text-[11px] text-slate-300 leading-tight">
-                          <FaCheckCircle className="text-emerald-400 text-[10px] shrink-0 mt-0.5" />
+                        <li
+                          key={i}
+                          className={`flex items-start gap-2 text-[11px] leading-tight ${
+                            theme === 'light' ? 'text-slate-700' : 'text-slate-300'
+                          }`}
+                        >
+                          <FaCheckCircle
+                            className={`text-[10px] shrink-0 mt-0.5 ${
+                              theme === 'light' ? 'text-emerald-600' : 'text-emerald-400'
+                            }`}
+                          />
                           <span>{feat}</span>
                         </li>
                       ))}

@@ -12,6 +12,7 @@ import {
   FaUserCheck,
   FaHome
 } from 'react-icons/fa';
+import { useTheme } from '../contexts/ThemeContext';
 
 const SUPPORT_TOPICS = [
   { id: 'devis', label: 'Devis & Tarifs (Santé, Auto, Voyage...)' },
@@ -26,6 +27,7 @@ export default function WhatsAppSupportModal({
   externalOpen,
   onExternalClose
 }) {
+  const { theme } = useTheme();
   const navigate = useNavigate();
   const [internalOpen, setInternalOpen] = useState(false);
   const [fullName, setFullName] = useState('');
@@ -102,24 +104,33 @@ export default function WhatsAppSupportModal({
               }
             }}
             aria-label="Ouvrir le support et la consultation WhatsApp"
-            className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 w-14 h-14 sm:w-auto sm:h-auto sm:px-5 sm:py-3.5 rounded-full flex items-center justify-center gap-3 bg-[#CE1126] hover:bg-[#090d16] text-white border-2 border-white/25 hover:border-[#CE1126] shadow-[0_15px_35px_rgba(206,17,38,0.5)] transition-colors duration-300 group focus:outline-none touch-none cursor-grab active:cursor-grabbing"
+            className={`fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 w-14 h-14 sm:w-auto sm:h-auto sm:px-5 sm:py-3.5 rounded-full flex items-center justify-center gap-3 bg-[#CE1126] text-white !text-white border-2 transition-colors duration-300 group focus:outline-none touch-none cursor-grab active:cursor-grabbing ${
+              theme === 'light'
+                ? 'hover:bg-slate-900 border-white shadow-[0_12px_30px_rgba(206,17,38,0.35)]'
+                : 'hover:bg-[#090d16] border-white/25 hover:border-[#CE1126] shadow-[0_15px_35px_rgba(206,17,38,0.5)]'
+            }`}
           >
             {/* Point vert d'état en ligne */}
             <span className="absolute -top-0.5 -right-0.5 sm:static flex h-3.5 w-3.5 sm:h-3 sm:w-3">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-3.5 w-3.5 sm:h-3 sm:w-3 bg-emerald-400 border-2 border-[#090d16] sm:border-0" />
+              <span
+                className={`relative inline-flex rounded-full h-3.5 w-3.5 sm:h-3 sm:w-3 bg-emerald-400 border-2 sm:border-0 ${
+                  theme === 'light' ? 'border-white' : 'border-[#090d16]'
+                }`}
+              />
             </span>
 
-            <FaWhatsapp size={24} className="text-white shrink-0" />
+            <FaWhatsapp size={24} className="text-white !text-white shrink-0" />
 
-            <span className="hidden sm:inline text-[11px] font-black uppercase tracking-[0.18em]">
+            <span className="hidden sm:inline text-[11px] font-black uppercase tracking-[0.18em] text-white !text-white">
               Consultation & Support
             </span>
           </motion.button>
         </>
       )}
 
-      {/* 2. MODALE PLEIN ÉCRAN (MASQUE TOUTES LES BARRES DE NAVIGATION) */}
+
+            {/* 2. MODALE PLEIN ÉCRAN (MASQUE TOUTES LES BARRES DE NAVIGATION) */}
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
@@ -129,10 +140,20 @@ export default function WhatsAppSupportModal({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
                 transition={{ duration: 0.22 }}
-                className="fixed inset-0 z-[99999] w-screen h-screen bg-[#090d16] text-white flex flex-col overflow-y-auto"
+                className={`fixed inset-0 z-[99999] w-screen h-screen flex flex-col overflow-y-auto transition-colors duration-300 ${
+                  theme === 'light'
+                    ? 'bg-slate-50 text-slate-900'
+                    : 'bg-[#090d16] text-white'
+                }`}
               >
                 {/* En-tête Plein Écran */}
-                <div className="sticky top-0 z-10 flex items-center justify-between px-4 sm:px-8 h-16 bg-[#111827] border-b border-slate-800 shrink-0">
+                <div
+                  className={`sticky top-0 z-10 flex items-center justify-between px-4 sm:px-8 h-16 border-b shrink-0 transition-colors duration-300 ${
+                    theme === 'light'
+                      ? 'bg-white border-slate-200 shadow-sm'
+                      : 'bg-[#111827] border-slate-800'
+                  }`}
+                >
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
@@ -141,21 +162,38 @@ export default function WhatsAppSupportModal({
                         navigate('/');
                       }}
                       title="Retour à l'accueil"
-                      className="flex items-center gap-1.5 px-3 py-2 bg-[#090d16] hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer"
+                      className={`flex items-center gap-1.5 px-3 py-2 border text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                        theme === 'light'
+                          ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800 hover:text-slate-950'
+                          : 'bg-[#090d16] hover:bg-slate-800 border-slate-800 text-slate-300 hover:text-white'
+                      }`}
                     >
                       <FaHome size={13} />
                       <span className="hidden sm:inline">Accueil</span>
                     </button>
 
-                    <div className="w-10 h-10 rounded-full bg-[#CE1126] flex items-center justify-center text-white shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-[#CE1126] flex items-center justify-center text-white !text-white shrink-0">
                       <FaHeadset size={18} />
                     </div>
 
                     <div>
-                      <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-emerald-400">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Conseiller en ligne 24/7
+                      <span
+                        className={`inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.2em] ${
+                          theme === 'light' ? 'text-emerald-600' : 'text-emerald-400'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            theme === 'light' ? 'bg-emerald-600' : 'bg-emerald-400'
+                          }`}
+                        />{' '}
+                        Conseiller en ligne 24/7
                       </span>
-                      <h3 className="text-sm sm:text-base font-black uppercase tracking-tight text-white">
+                      <h3
+                        className={`text-sm sm:text-base font-black uppercase tracking-tight ${
+                          theme === 'light' ? 'text-slate-900' : 'text-white'
+                        }`}
+                      >
                         Consultation & Support Direct
                       </h3>
                     </div>
@@ -165,7 +203,11 @@ export default function WhatsAppSupportModal({
                     type="button"
                     onClick={handleClose}
                     aria-label="Fermer"
-                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[#090d16] border border-slate-800 text-slate-200 hover:bg-[#CE1126] hover:text-white hover:border-[#CE1126] text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer"
+                    className={`flex items-center gap-1.5 px-3.5 py-2 border text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                      theme === 'light'
+                        ? 'bg-slate-100 border-slate-300 text-slate-800 hover:bg-[#CE1126] hover:text-white hover:border-[#CE1126]'
+                        : 'bg-[#090d16] border-slate-800 text-slate-200 hover:bg-[#CE1126] hover:text-white hover:border-[#CE1126]'
+                    }`}
                   >
                     <span>Fermer</span>
                     <FaTimes size={14} />
@@ -174,37 +216,73 @@ export default function WhatsAppSupportModal({
 
                 {/* Corps Plein Écran Centré */}
                 <div className="flex-1 flex flex-col justify-center max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed border-l-2 border-[#CE1126] pl-3">
-                    Précisez votre besoin ci-dessous. Votre demande sera transférée instantanément à un conseiller <strong className="text-white">ESNAs</strong> sur WhatsApp.
+                  <p
+                    className={`text-xs sm:text-sm leading-relaxed border-l-2 border-[#CE1126] pl-3 ${
+                      theme === 'light' ? 'text-slate-600' : 'text-slate-300'
+                    }`}
+                  >
+                    Précisez votre besoin ci-dessous. Votre demande sera transférée instantanément à un conseiller{' '}
+                    <strong className={theme === 'light' ? 'text-slate-900' : 'text-white'}>
+                      ESNAs
+                    </strong>{' '}
+                    sur WhatsApp.
                   </p>
 
                   <div className="space-y-1.5">
-                    <label className="block text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <label
+                      className={`block text-[10px] font-black uppercase tracking-[0.18em] ${
+                        theme === 'light' ? 'text-slate-600' : 'text-slate-400'
+                      }`}
+                    >
                       Votre Nom & Prénom
                     </label>
                     <div className="relative">
-                      <FaUserCheck className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs" />
+                      <FaUserCheck
+                        className={`absolute left-3.5 top-1/2 -translate-y-1/2 text-xs ${
+                          theme === 'light' ? 'text-slate-400' : 'text-slate-500'
+                        }`}
+                      />
                       <input
                         type="text"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Ex: Jean-Marc Kabongo"
-                        className="w-full bg-[#111827] border border-slate-800 focus:border-[#CE1126] text-white text-xs sm:text-sm pl-10 pr-4 py-3 rounded-none focus:outline-none placeholder:text-slate-600"
+                        className={`w-full border focus:border-[#CE1126] text-xs sm:text-sm pl-10 pr-4 py-3 rounded-none focus:outline-none transition-colors ${
+                          theme === 'light'
+                            ? 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-sm'
+                            : 'bg-[#111827] border-slate-800 text-white placeholder:text-slate-600'
+                        }`}
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <label
+                      className={`block text-[10px] font-black uppercase tracking-[0.18em] ${
+                        theme === 'light' ? 'text-slate-600' : 'text-slate-400'
+                      }`}
+                    >
                       Sujet de la consultation
                     </label>
                     <select
                       value={topic}
                       onChange={(e) => setTopic(e.target.value)}
-                      className="w-full bg-[#111827] border border-slate-800 focus:border-[#CE1126] text-white text-xs sm:text-sm px-4 py-3 rounded-none focus:outline-none"
+                      className={`w-full border focus:border-[#CE1126] text-xs sm:text-sm px-4 py-3 rounded-none focus:outline-none transition-colors ${
+                        theme === 'light'
+                          ? 'bg-white border-slate-300 text-slate-900 shadow-sm'
+                          : 'bg-[#111827] border-slate-800 text-white'
+                      }`}
                     >
                       {SUPPORT_TOPICS.map((item) => (
-                        <option key={item.id} value={item.label} className="bg-[#090d16] text-white">
+                        <option
+                          key={item.id}
+                          value={item.label}
+                          className={
+                            theme === 'light'
+                              ? 'bg-white text-slate-900'
+                              : 'bg-[#090d16] text-white'
+                          }
+                        >
                           {item.label}
                         </option>
                       ))}
@@ -212,7 +290,11 @@ export default function WhatsAppSupportModal({
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <label
+                      className={`block text-[10px] font-black uppercase tracking-[0.18em] ${
+                        theme === 'light' ? 'text-slate-600' : 'text-slate-400'
+                      }`}
+                    >
                       Votre message ou question
                     </label>
                     <textarea
@@ -220,7 +302,11 @@ export default function WhatsAppSupportModal({
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Décrivez brièvement votre besoin (ex: assurance santé pour mes parents à Kinshasa, devis auto...)"
-                      className="w-full bg-[#111827] border border-slate-800 focus:border-[#CE1126] text-white text-xs sm:text-sm p-3.5 rounded-none focus:outline-none placeholder:text-slate-600 resize-none"
+                      className={`w-full border focus:border-[#CE1126] text-xs sm:text-sm p-3.5 rounded-none focus:outline-none resize-none transition-colors ${
+                        theme === 'light'
+                          ? 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-sm'
+                          : 'bg-[#111827] border-slate-800 text-white placeholder:text-slate-600'
+                      }`}
                     />
                   </div>
 
@@ -231,7 +317,7 @@ export default function WhatsAppSupportModal({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={handleClose}
-                      className="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 font-black text-xs uppercase tracking-[0.15em] flex items-center justify-center gap-2 transition-colors rounded-none shadow-lg"
+                      className="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 !text-slate-950 font-black text-xs uppercase tracking-[0.15em] flex items-center justify-center gap-2 transition-colors rounded-none shadow-lg"
                     >
                       <FaPaperPlane size={13} />
                       <span>Envoyer sur WhatsApp</span>

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { CATEGORIES_DATA } from '../data/insurancePacks';
+import { useTheme } from '../contexts/ThemeContext';
 import {
   FaShieldAlt,
   FaSearch,
@@ -26,6 +27,7 @@ import {
 // ============================================================================
 const PacksCataloguePage = () => {
   const navigate = useNavigate();
+  const { theme } = useTheme();
 
   // États de navigation et de filtrage
   const [activeCategory, setActiveCategory] = useState('sante');
@@ -82,10 +84,21 @@ const PacksCataloguePage = () => {
   };
 
  return (
-<div className="min-h-screen bg-[#090d16] text-white flex flex-col font-sans selection:bg-[#CE1126] selection:text-white pb-24">
-  
-    {/* ================= EN-TÊTE FINTECH COMPACT & STRUCTURÉ ================= */}
-  <header className="relative bg-[#090d16] border-b border-slate-800/80 pt-5 sm:pt-8 pb-5 px-4 sm:px-6">
+<div
+  className={`min-h-screen flex flex-col font-sans selection:bg-[#CE1126] selection:text-white pb-24 transition-colors duration-300 ${
+    theme === 'light'
+      ? 'bg-slate-50 text-slate-900'
+      : 'bg-[#090d16] text-white'
+  }`}
+>
+  {/* ================= EN-TÊTE FINTECH COMPACT & STRUCTURÉ ================= */}
+  <header
+    className={`relative border-b pt-5 sm:pt-8 pb-5 px-4 sm:px-6 transition-colors duration-300 ${
+      theme === 'light'
+        ? 'bg-white border-slate-200/90 shadow-sm'
+        : 'bg-[#090d16] border-slate-800/80'
+    }`}
+  >
     <div className="max-w-7xl mx-auto">
       
       {/* Ligne supérieure : Retour à gauche | Explorer les offres à droite (Mobile) & Badge (Desktop) */}
@@ -94,39 +107,68 @@ const PacksCataloguePage = () => {
         {/* Bouton Retour (Coin gauche) */}
         <button
           onClick={() => navigate(-1)}
-          className="group inline-flex items-center gap-2 px-3 py-2 bg-[#111827] hover:bg-slate-800 border border-slate-800 hover:border-slate-600 text-slate-300 hover:text-white text-[11px] font-bold uppercase tracking-wider transition-all rounded-none shrink-0 focus:outline-none"
+          aria-label="Retour"
+          className={`group inline-flex items-center gap-2 px-3 py-2 border text-[11px] font-bold uppercase tracking-wider transition-all rounded-none shrink-0 focus:outline-none ${
+            theme === 'light'
+              ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800 hover:text-slate-950'
+              : 'bg-[#111827] hover:bg-slate-800 border-slate-800 hover:border-slate-600 text-slate-300 hover:text-white'
+          }`}
         >
-          <FaArrowLeft size={11} className="text-[#CE1126] transition-transform group-hover:-translate-x-1" />
+          <FaArrowLeft
+            size={11}
+            className="text-[#CE1126] transition-transform group-hover:-translate-x-1"
+          />
           <span></span>
         </button>
 
         {/* Bouton Explorer les offres (Coin droit sur Mobile & Tablette) */}
         <button
           onClick={() => setIsMobileMenuOpen(true)}
-          className="lg:hidden inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-white hover:bg-slate-100 text-black font-black uppercase text-[10px] sm:text-[11px] tracking-wider rounded-none active:scale-[0.99] border border-white shadow-md transition-all truncate focus:outline-none"
+          className={`lg:hidden inline-flex items-center justify-center gap-2 px-3.5 py-2 font-black uppercase text-[10px] sm:text-[11px] tracking-wider rounded-none active:scale-[0.99] border transition-all truncate focus:outline-none ${
+            theme === 'light'
+              ? 'bg-slate-900 hover:bg-slate-800 text-white border-slate-900 shadow-sm'
+              : 'bg-white hover:bg-slate-100 text-black border-white shadow-md'
+          }`}
         >
           <FaShieldAlt size={12} className="text-[#CE1126] shrink-0" />
           <span className="truncate">Explorer ({currentCategoryObj.label})</span>
         </button>
 
         {/* Badge Écosystème (Visible uniquement sur Desktop à droite) */}
-        <span className="hidden lg:inline-block px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#CE1126] bg-[#CE1126]/10 border border-[#CE1126]/30 border-l-2 border-l-[#CE1126]">
+        <span
+          className={`hidden lg:inline-block px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#CE1126] border border-l-2 border-l-[#CE1126] ${
+            theme === 'light'
+              ? 'bg-[#CE1126]/5 border-[#CE1126]/25'
+              : 'bg-[#CE1126]/10 border-[#CE1126]/30'
+          }`}
+        >
           Écosystème Numérique des Assurances
         </span>
       </div>
 
       {/* Bloc Titre + Description (Masqué sur mobile, affiché sur ordinateur) */}
       <div className="hidden md:block space-y-1.5 max-w-2xl">
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight uppercase leading-tight">
+        <h1
+          className={`text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight uppercase leading-tight ${
+            theme === 'light' ? 'text-slate-900' : 'text-white'
+          }`}
+        >
           Catalogue des <span className="text-[#CE1126]">Offres & Packs</span>
         </h1>
-        <p className="text-slate-400 text-xs sm:text-sm leading-relaxed font-normal">
+        <p
+          className={`text-xs sm:text-sm leading-relaxed font-normal ${
+            theme === 'light' ? 'text-slate-600' : 'text-slate-400'
+          }`}
+        >
           Explorez nos 6 branches d’assurance et 30 solutions dédiées aux particuliers, familles, diaspora et entreprises.
         </p>
       </div>
-
-      {/* ================= BARRE D'ONGLETS CATÉGORIES (RESPONSIVE) ================= */}
-      <div className="hidden md:block md:mt-6 pt-3 md:pt-4 border-t border-slate-800/80">
+            {/* ================= BARRE D'ONGLETS CATÉGORIES (RESPONSIVE) ================= */}
+      <div
+        className={`hidden md:block md:mt-6 pt-3 md:pt-4 border-t transition-colors duration-300 ${
+          theme === 'light' ? 'border-slate-200' : 'border-slate-800/80'
+        }`}
+      >
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           {CATEGORIES_DATA.map((cat) => {
             const isActive = activeCategory === cat.id && !searchQuery;
@@ -137,10 +179,20 @@ const PacksCataloguePage = () => {
                 className={`group flex items-center gap-2 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] whitespace-nowrap transition-all border rounded-none focus:outline-none ${
                   isActive
                     ? 'border-[#CE1126] bg-[#CE1126] text-white shadow-sm'
-                    : 'border-slate-800 bg-[#111827]/90 text-slate-400 hover:border-slate-600 hover:text-white hover:bg-[#161f33]'
+                    : theme === 'light'
+                      ? 'border-slate-200 bg-slate-100 text-slate-600 hover:border-slate-400 hover:text-slate-900 hover:bg-slate-200/80'
+                      : 'border-slate-800 bg-[#111827]/90 text-slate-400 hover:border-slate-600 hover:text-white hover:bg-[#161f33]'
                 }`}
               >
-                <span className={`text-xs transition-colors ${isActive ? 'text-white' : 'text-[#CE1126] group-hover:text-white'}`}>
+                <span
+                  className={`text-xs transition-colors ${
+                    isActive
+                      ? 'text-white'
+                      : theme === 'light'
+                        ? 'text-[#CE1126] group-hover:text-slate-900'
+                        : 'text-[#CE1126] group-hover:text-white'
+                  }`}
+                >
                   {cat.icon}
                 </span>
                 <span>{cat.label}</span>
@@ -148,7 +200,9 @@ const PacksCataloguePage = () => {
                   className={`ml-1 px-1.5 py-0.5 text-[9px] font-black transition-colors ${
                     isActive
                       ? 'bg-black/30 text-white'
-                      : 'bg-slate-950 text-slate-500 group-hover:text-slate-300'
+                      : theme === 'light'
+                        ? 'bg-white border border-slate-200 text-slate-700 group-hover:text-slate-950'
+                        : 'bg-slate-950 text-slate-500 group-hover:text-slate-300'
                   }`}
                 >
                   {cat.packs.length}
@@ -158,13 +212,11 @@ const PacksCataloguePage = () => {
           })}
         </div>
       </div>
-
     </div>
   </header>
 
             {/* ================= CONTENEUR PRINCIPAL : SIDEBAR COLLÉE À GAUCHE + VUE DÉTAILLÉE ================= */}
-      <div className="flex-grow w-full flex flex-col lg:flex-row items-stretch">
-        
+      <div className="flex-grow w-full flex flex-col lg:flex-row items-stretch">        
         {/* ====================================================================
             COLONNE GAUCHE (320px fixes) : SIDEBAR COMPACTE PLEINE HAUTEUR
            ==================================================================== */}
@@ -262,7 +314,6 @@ const PacksCataloguePage = () => {
                         </div>
                       </div>
                     </div>
-
                     <FaChevronRight
                       size={10}
                       className={`shrink-0 transition-transform ${

@@ -18,6 +18,37 @@
   --accent-or: #FDD100;      /* Jaune Or officiel RDC (Finances et valeurs) */
   --border-color: #1f2937;   /* Bordures sombres discrètes et géométriques */
 
+  /* Adaptation automatique Mode Claire sur la palette Onyx Fintech */
+html.light body,
+[data-theme="light"] body {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html.light .bg-\[\#090d16\],
+[data-theme="light"] .bg-\[\#090d16\] {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html.light .bg-\[\#111827\],
+[data-theme="light"] .bg-\[\#111827\] {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+html.light .text-white,
+[data-theme="light"] .text-white {
+  color: #0f172a !important;
+}
+
+html.light .text-\[\#94a3b8\],
+[data-theme="light"] .text-\[\#94a3b8\] {
+  color: #475569 !important;
+}
+
+
   /* Versions RGB pour la gestion des opacités via Tailwind (rgba) */
   --accent-rouge-rgb: 206 17 38;
   --accent-bleu-rgb: 0 163 224;
@@ -225,6 +256,60 @@ html[data-theme="dark"] .hero-section .hero-description {
     margin-inline: auto;
   }
 }
+
+/* Adaptation Mode Claire pour BottomLiquidNav & Navbar */
+html.light nav[aria-label="Navigation rapide"],
+[data-theme="light"] nav[aria-label="Navigation rapide"] {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-top-color: #e2e8f0 !important;
+  box-shadow: 0 -6px 25px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light nav[aria-label="Navigation rapide"] button:not(.text-white),
+[data-theme="light"] nav[aria-label="Navigation rapide"] button:not(.text-white) {
+  color: #475569 !important;
+}
+
+/* ================= NAVBAR EN MODE CLAIRE ================= */
+html.light .navbar-main,
+[data-theme="light"] .navbar-main {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06) !important;
+  color: #0f172a !important;
+}
+
+/* Boutons et champs de recherche à l'intérieur de la navbar en mode clair */
+html.light .navbar-main button,
+html.light .navbar-main .bg-\[\#111827\],
+[data-theme="light"] .navbar-main button,
+[data-theme="light"] .navbar-main .bg-\[\#111827\] {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* Survol rouge ESNAs conservé */
+html.light .navbar-main button:hover,
+[data-theme="light"] .navbar-main button:hover {
+  border-color: #CE1126 !important;
+  color: #CE1126 !important;
+}
+
+/* Conserver les boutons d'action rouges en texte blanc */
+html.light .navbar-main button.bg-\[\#CE1126\],
+[data-theme="light"] .navbar-main button.bg-\[\#CE1126\] {
+  background-color: #CE1126 !important;
+  color: #ffffff !important;
+}
+
+/* Logo "ESNA" en noir profond (le "s" reste rouge) */
+html.light .navbar-main .text-white,
+[data-theme="light"] .navbar-main .text-white {
+  color: #0f172a !important;
+}
+
+
 
 /* =========================================================================
     2. RÈGLES DE BASE (HTML, BODY, TYPOGRAPHIES RECTILIGNES)

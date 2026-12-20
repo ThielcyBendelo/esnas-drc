@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 // import Footer from '../components/Footer';
 import claimService from '../services/claimService.js';
 import notificationService from '../services/notificationService';
+import { useTheme } from '../contexts/ThemeContext';
 import { 
   FaShieldAlt, FaCalendarAlt, FaUser, FaClipboardList, 
   FaMoneyBillWave, FaPhoneAlt, FaEnvelope, FaExclamationTriangle,
@@ -25,6 +26,7 @@ export default function ClaimsDeclarationPage() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedClaim, setSubmittedClaim] = useState(null);
+  const { theme } = useTheme();
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -57,11 +59,23 @@ export default function ClaimsDeclarationPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#090d16] text-white flex flex-col antialiased font-sans pb-24">
+    return (
+    <div
+      className={`min-h-screen flex flex-col antialiased font-sans pb-24 transition-colors duration-300 ${
+        theme === 'light'
+          ? 'bg-slate-50 text-slate-900'
+          : 'bg-[#090d16] text-white'
+      }`}
+    >
       
       {/* ================= 1. MINI NAVBAR CONTEXTUELLE (MOBILE & DESKTOP) ================= */}
-      <header className="sticky top-0 z-50 bg-[#090d16]/95 backdrop-blur-md border-b border-slate-800/90">
+      <header
+        className={`sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-300 ${
+          theme === 'light'
+            ? 'bg-white/95 border-slate-200 shadow-sm'
+            : 'bg-[#090d16]/95 border-slate-800/90'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2">
           
           {/* Gauche : Retour Home + Titre */}
@@ -70,7 +84,11 @@ export default function ClaimsDeclarationPage() {
               type="button"
               onClick={() => navigate('/')}
               title="Retour à l'accueil"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#111827] hover:bg-[#CE1126] border border-slate-800 hover:border-[#CE1126] text-slate-300 hover:text-white transition-colors duration-200 rounded-none shrink-0 cursor-pointer"
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 border transition-colors duration-200 rounded-none shrink-0 cursor-pointer ${
+                theme === 'light'
+                  ? 'bg-slate-100 hover:bg-[#CE1126] border-slate-300 hover:border-[#CE1126] text-slate-800 hover:text-white'
+                  : 'bg-[#111827] hover:bg-[#CE1126] border-slate-800 hover:border-[#CE1126] text-slate-300 hover:text-white'
+              }`}
             >
               <FaHome className="text-xs sm:text-sm" />
               <span className="hidden sm:inline text-[10px] font-black uppercase tracking-widest">
@@ -78,12 +96,27 @@ export default function ClaimsDeclarationPage() {
               </span>
             </button>
 
-            <div className="h-4 w-[1px] bg-slate-800 shrink-0" />
+            <div
+              className={`h-4 w-[1px] shrink-0 ${
+                theme === 'light' ? 'bg-slate-200' : 'bg-slate-800'
+              }`}
+            />
 
             <div className="flex items-center gap-2 truncate">
               <FaExclamationTriangle className="text-[#CE1126] text-xs sm:text-sm shrink-0" />
-              <h1 className="text-xs sm:text-sm font-black uppercase tracking-wider text-white truncate">
-                Sinistre <span className="text-slate-400 font-bold hidden md:inline">| Déclaration & Prise en charge</span>
+              <h1
+                className={`text-xs sm:text-sm font-black uppercase tracking-wider truncate ${
+                  theme === 'light' ? 'text-slate-900' : 'text-white'
+                }`}
+              >
+                Sinistre{' '}
+                <span
+                  className={`font-bold hidden md:inline ${
+                    theme === 'light' ? 'text-slate-500' : 'text-slate-400'
+                  }`}
+                >
+                  | Déclaration & Prise en charge
+                </span>
               </h1>
             </div>
           </div>
@@ -92,7 +125,11 @@ export default function ClaimsDeclarationPage() {
           <nav className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               to="/work"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:text-white bg-[#111827] hover:bg-slate-800 border border-slate-800 transition-colors rounded-none"
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider border transition-colors rounded-none ${
+                theme === 'light'
+                  ? 'text-slate-800 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 border-slate-300'
+                  : 'text-slate-300 hover:text-white bg-[#111827] hover:bg-slate-800 border-slate-800'
+              }`}
             >
               <FaCalculator className="text-[#CE1126] text-xs" />
               <span className="hidden xs:inline">Simulateur</span>
@@ -100,7 +137,11 @@ export default function ClaimsDeclarationPage() {
 
             <a
               href="tel:+243000000000"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-white bg-[#CE1126]/20 hover:bg-[#CE1126] border border-[#CE1126]/50 transition-colors rounded-none"
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider border transition-colors rounded-none ${
+                theme === 'light'
+                  ? 'text-[#CE1126] hover:text-white bg-[#CE1126]/10 hover:bg-[#CE1126] border-[#CE1126]/40'
+                  : 'text-white bg-[#CE1126]/20 hover:bg-[#CE1126] border-[#CE1126]/50'
+              }`}
             >
               <FaPhoneAlt className="text-xs animate-pulse" />
               <span>Urgence 24/7</span>
@@ -109,6 +150,7 @@ export default function ClaimsDeclarationPage() {
 
         </div>
       </header>
+
 
       {/* ================= 2. CENTRE DE DÉCLARATION DE SINISTRE (COMPACT) ================= */}
       <main className="flex-grow mx-auto max-w-7xl px-3 sm:px-6 py-4 sm:py-6 w-full"> 

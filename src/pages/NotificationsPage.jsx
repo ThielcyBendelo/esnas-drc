@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from '../contexts/ThemeContext';
 import {
   FaBell,
   FaCheckDouble,
@@ -71,6 +72,7 @@ const NotificationsPage = () => {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [activeFilter, setActiveFilter] = useState('all');
+  const { theme } = useTheme();
 
   // États pour la modale de recherche & historique
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
@@ -157,18 +159,33 @@ const NotificationsPage = () => {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#090d16] text-[#f8fafc] pb-24 lg:pb-12">
-
+    return (
+    <div
+      className={`min-h-screen pb-24 lg:pb-12 transition-colors duration-300 ${
+        theme === 'light'
+          ? 'bg-slate-50 text-slate-900'
+          : 'bg-[#090d16] text-[#f8fafc]'
+      }`}
+    >
       <main className="max-w-3xl mx-auto px-4 pt-5 sm:pt-8">
         {/* En-tête de la page */}
         <div className="flex items-start justify-between gap-3 mb-6">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#CE1126]/15 border border-[#CE1126]/40 text-[#CE1126]">
+              <span
+                className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                  theme === 'light'
+                    ? 'bg-[#CE1126]/10 border-[#CE1126]/30 text-[#CE1126]'
+                    : 'bg-[#CE1126]/15 border-[#CE1126]/40 text-[#CE1126]'
+                }`}
+              >
                 <FaBell size={14} />
               </span>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+              <h1
+                className={`text-xl sm:text-2xl font-black tracking-tight ${
+                  theme === 'light' ? 'text-slate-900' : 'text-white'
+                }`}
+              >
                 Notifications
               </h1>
               {unreadCount > 0 && (
@@ -177,7 +194,11 @@ const NotificationsPage = () => {
                 </span>
               )}
             </div>
-            <p className="text-xs sm:text-sm text-[#94a3b8] mt-1">
+            <p
+              className={`text-xs sm:text-sm mt-1 ${
+                theme === 'light' ? 'text-slate-600' : 'text-[#94a3b8]'
+              }`}
+            >
               Suivi en temps réel de vos contrats, paiements Mobile Money et sinistres.
             </p>
           </div>
@@ -189,7 +210,11 @@ const NotificationsPage = () => {
               onClick={() => setIsSearchModalOpen(true)}
               aria-label="Rechercher dans l'historique des notifications"
               title="Rechercher dans l'historique"
-              className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#111827] hover:bg-white/10 border border-[#1f2937] hover:border-[#00A3E0]/50 text-slate-300 hover:text-[#00A3E0] transition-all"
+              className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-all ${
+                theme === 'light'
+                  ? 'bg-white hover:bg-slate-100 border-slate-200 hover:border-[#00A3E0] text-slate-700 hover:text-[#00A3E0] shadow-sm'
+                  : 'bg-[#111827] hover:bg-white/10 border-[#1f2937] hover:border-[#00A3E0]/50 text-slate-300 hover:text-[#00A3E0]'
+              }`}
             >
               <FaSearch size={13} />
             </button>
@@ -198,7 +223,11 @@ const NotificationsPage = () => {
               <button
                 type="button"
                 onClick={markAllAsRead}
-                className="flex items-center gap-1.5 px-3 py-2 h-9 rounded-lg bg-[#111827] hover:bg-white/5 border border-[#1f2937] text-xs font-bold text-[#00A3E0] transition-colors"
+                className={`flex items-center gap-1.5 px-3 py-2 h-9 rounded-lg border text-xs font-bold transition-colors ${
+                  theme === 'light'
+                    ? 'bg-white hover:bg-slate-100 border-slate-200 text-[#0284c7] shadow-sm'
+                    : 'bg-[#111827] hover:bg-white/5 border-[#1f2937] text-[#00A3E0]'
+                }`}
               >
                 <FaCheckDouble size={12} />
                 <span className="hidden sm:inline">Tout marquer comme lu</span>
@@ -219,8 +248,10 @@ const NotificationsPage = () => {
                 onClick={() => setActiveFilter(filter.id)}
                 className={`shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all border ${
                   isSelected
-                    ? 'bg-[#CE1126] text-white border-[#CE1126] shadow-[0_0_15px_rgba(206,17,38,0.35)]'
-                    : 'bg-[#111827] text-[#94a3b8] border-[#1f2937] hover:text-white hover:border-white/20'
+                    ? 'bg-[#CE1126] text-white border-[#CE1126] shadow-[0_0_15px_rgba(206,17,38,0.25)]'
+                    : theme === 'light'
+                      ? 'bg-white text-slate-600 border-slate-200 hover:text-slate-900 hover:border-slate-300'
+                      : 'bg-[#111827] text-[#94a3b8] border-[#1f2937] hover:text-white hover:border-white/20'
                 }`}
               >
                 {filter.label}
@@ -246,10 +277,14 @@ const NotificationsPage = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     onClick={() => markAsRead(notif.id)}
-                    className={`relative overflow-hidden rounded-xl bg-[#111827] border transition-all cursor-pointer ${
-                      notif.unread
-                        ? 'border-white/20 shadow-[0_4px_20px_rgba(0,0,0,0.4)]'
-                        : 'border-[#1f2937] opacity-80 hover:opacity-100'
+                    className={`relative overflow-hidden rounded-xl border transition-all cursor-pointer ${
+                      theme === 'light'
+                        ? notif.unread
+                          ? 'bg-white border-slate-300 shadow-[0_4px_20px_rgba(15,23,42,0.06)]'
+                          : 'bg-white/70 border-slate-200 opacity-85 hover:opacity-100'
+                        : notif.unread
+                          ? 'bg-[#111827] border-white/20 shadow-[0_4px_20px_rgba(0,0,0,0.4)]'
+                          : 'bg-[#111827] border-[#1f2937] opacity-80 hover:opacity-100'
                     }`}
                   >
                     {notif.unread && (
@@ -267,8 +302,14 @@ const NotificationsPage = () => {
                         <div className="flex items-start justify-between gap-2">
                           <h2
                             className={`text-sm sm:text-base leading-snug ${
-                            notif.unread ? 'font-bold text-white' : 'font-semibold text-slate-200'
-                          }`}
+                              theme === 'light'
+                                ? notif.unread
+                                  ? 'font-bold text-slate-900'
+                                  : 'font-semibold text-slate-700'
+                                : notif.unread
+                                  ? 'font-bold text-white'
+                                  : 'font-semibold text-slate-200'
+                            }`}
                           >
                             {notif.title}
                           </h2>
@@ -276,19 +317,35 @@ const NotificationsPage = () => {
                             type="button"
                             onClick={(e) => deleteNotification(e, notif.id)}
                             aria-label="Supprimer la notification"
-                            className="p-1 text-slate-500 hover:text-[#CE1126] transition-colors"
+                            className={`p-1 transition-colors ${
+                              theme === 'light'
+                                ? 'text-slate-400 hover:text-[#CE1126]'
+                                : 'text-slate-500 hover:text-[#CE1126]'
+                            }`}
                           >
                             <FaTrashAlt size={12} />
                           </button>
                         </div>
 
-                        <p className="text-xs sm:text-sm text-[#94a3b8] mt-1 leading-relaxed">
+                        <p
+                          className={`text-xs sm:text-sm mt-1 leading-relaxed ${
+                            theme === 'light' ? 'text-slate-600' : 'text-[#94a3b8]'
+                          }`}
+                        >
                           {notif.message}
                         </p>
 
                         {/* Pied de carte : Horodatage + Bouton d'action */}
-                        <div className="mt-3 pt-2.5 border-t border-[#1f2937] flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+                        <div
+                          className={`mt-3 pt-2.5 border-t flex items-center justify-between gap-2 ${
+                            theme === 'light' ? 'border-slate-100' : 'border-[#1f2937]'
+                          }`}
+                        >
+                          <span
+                            className={`flex items-center gap-1.5 text-[11px] font-medium ${
+                              theme === 'light' ? 'text-slate-500' : 'text-slate-400'
+                            }`}
+                          >
                             <FaClock size={10} />
                             {notif.time}
                           </span>
@@ -301,7 +358,11 @@ const NotificationsPage = () => {
                                 markAsRead(notif.id);
                                 navigate(notif.actionPath);
                               }}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-[#00A3E0] hover:text-[#FDD100] transition-colors"
+                              className={`inline-flex items-center gap-1 text-xs font-bold transition-colors ${
+                                theme === 'light'
+                                  ? 'text-[#0284c7] hover:text-[#CE1126]'
+                                  : 'text-[#00A3E0] hover:text-[#FDD100]'
+                              }`}
                             >
                               <span>{notif.actionLabel}</span>
                               <FaChevronRight size={10} />
@@ -318,15 +379,33 @@ const NotificationsPage = () => {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="rounded-xl bg-[#111827] border border-[#1f2937] p-10 text-center"
+                className={`rounded-xl border p-10 text-center ${
+                  theme === 'light'
+                    ? 'bg-white border-slate-200 shadow-sm'
+                    : 'bg-[#111827] border-[#1f2937]'
+                }`}
               >
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-slate-400">
+                <div
+                  className={`mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full ${
+                    theme === 'light'
+                      ? 'bg-slate-100 text-slate-500'
+                      : 'bg-white/5 text-slate-400'
+                  }`}
+                >
                   <FaBell size={20} />
                 </div>
-                <h3 className="text-base font-bold text-white">
+                <h3
+                  className={`text-base font-bold ${
+                    theme === 'light' ? 'text-slate-900' : 'text-white'
+                  }`}
+                >
                   Aucune notification
                 </h3>
-                <p className="text-xs sm:text-sm text-[#94a3b8] mt-1 max-w-sm mx-auto">
+                <p
+                  className={`text-xs sm:text-sm mt-1 max-w-sm mx-auto ${
+                    theme === 'light' ? 'text-slate-600' : 'text-[#94a3b8]'
+                  }`}
+                >
                   Vous êtes à jour ! Vos confirmations de paiement et alertes de contrat apparaîtront ici.
                 </p>
               </motion.div>
@@ -335,7 +414,8 @@ const NotificationsPage = () => {
         </div>
       </main>
 
-           {/* ===================================================================== */}
+
+               {/* ===================================================================== */}
       {/* MODALE PLEIN ÉCRAN : HISTORIQUE & RECHERCHE DES NOTIFICATIONS         */}
       {/* ===================================================================== */}
       <AnimatePresence>
@@ -345,15 +425,34 @@ const NotificationsPage = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[9999] flex flex-col bg-[#090d16] w-full h-[100dvh] sm:p-6 sm:bg-[#090d16]/85 sm:backdrop-blur-md sm:items-center sm:justify-center"
+            className={`fixed inset-0 z-[9999] flex flex-col w-full h-[100dvh] sm:p-6 sm:backdrop-blur-md sm:items-center sm:justify-center transition-colors duration-300 ${
+              theme === 'light'
+                ? 'bg-slate-50 sm:bg-slate-900/50'
+                : 'bg-[#090d16] sm:bg-[#090d16]/85'
+            }`}
           >
             {/* Conteneur interne : 100% largeur/hauteur sur mobile, centré sur desktop */}
-            <div className="flex flex-col w-full h-full sm:max-w-2xl sm:h-[85vh] bg-[#111827] sm:rounded-2xl sm:border sm:border-white/15 shadow-2xl overflow-hidden">
-              
+            <div
+              className={`flex flex-col w-full h-full sm:max-w-2xl sm:h-[85vh] sm:rounded-2xl sm:border shadow-2xl overflow-hidden transition-colors duration-300 ${
+                theme === 'light'
+                  ? 'bg-slate-50 sm:border-slate-200'
+                  : 'bg-[#111827] sm:border-white/15'
+              }`}
+            >
               {/* Barre supérieure fixe avec encoche mobile (safe-area) */}
-              <div className="p-4 pt-[max(1rem,env(safe-area-inset-top))] border-b border-[#1f2937] bg-[#090d16]">
+              <div
+                className={`p-4 pt-[max(1rem,env(safe-area-inset-top))] border-b transition-colors duration-300 ${
+                  theme === 'light'
+                    ? 'border-slate-200 bg-white'
+                    : 'border-[#1f2937] bg-[#090d16]'
+                }`}
+              >
                 <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#00A3E0]">
+                  <div
+                    className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${
+                      theme === 'light' ? 'text-[#0284c7]' : 'text-[#00A3E0]'
+                    }`}
+                  >
                     <FaHistory size={13} />
                     <span>Historique complet ({notifications.length})</span>
                   </div>
@@ -361,7 +460,11 @@ const NotificationsPage = () => {
                     type="button"
                     onClick={() => setIsSearchModalOpen(false)}
                     aria-label="Fermer la recherche"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-[#CE1126]/30 text-white transition-colors"
+                    className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+                      theme === 'light'
+                        ? 'bg-slate-100 hover:bg-[#CE1126] text-slate-700 hover:text-white'
+                        : 'bg-white/10 hover:bg-[#CE1126]/30 text-white'
+                    }`}
                   >
                     <FaTimes size={14} />
                   </button>
@@ -371,7 +474,9 @@ const NotificationsPage = () => {
                 <div className="relative flex items-center">
                   <FaSearch
                     size={14}
-                    className="absolute left-3.5 text-[#94a3b8] pointer-events-none"
+                    className={`absolute left-3.5 pointer-events-none ${
+                      theme === 'light' ? 'text-slate-400' : 'text-[#94a3b8]'
+                    }`}
                   />
                   <input
                     type="text"
@@ -379,14 +484,22 @@ const NotificationsPage = () => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Rechercher un paiement, sinistre, contrat..."
-                    className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#111827] border border-[#1f2937] focus:border-[#00A3E0] text-sm text-white placeholder-[#94a3b8] focus:outline-none transition-colors"
+                    className={`w-full pl-10 pr-9 py-2.5 rounded-xl border text-sm focus:outline-none transition-colors ${
+                      theme === 'light'
+                        ? 'bg-slate-100 border-slate-200 focus:border-[#00A3E0] focus:bg-white text-slate-900 placeholder-slate-400'
+                        : 'bg-[#111827] border-[#1f2937] focus:border-[#00A3E0] text-white placeholder-[#94a3b8]'
+                    }`}
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
                       aria-label="Effacer la recherche"
-                      className="absolute right-3 text-slate-400 hover:text-white"
+                      className={`absolute right-3 ${
+                        theme === 'light'
+                          ? 'text-slate-400 hover:text-slate-700'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
                     >
                       <FaTimes size={12} />
                     </button>
@@ -409,7 +522,11 @@ const NotificationsPage = () => {
                           setIsSearchModalOpen(false);
                           if (item.actionPath) navigate(item.actionPath);
                         }}
-                        className="group flex items-start gap-3 p-3.5 rounded-xl bg-[#090d16]/80 hover:bg-[#090d16] border border-[#1f2937] hover:border-[#00A3E0]/40 transition-all cursor-pointer"
+                        className={`group flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer ${
+                          theme === 'light'
+                            ? 'bg-white hover:bg-slate-50 border-slate-200 hover:border-[#00A3E0] shadow-sm'
+                            : 'bg-[#090d16]/80 hover:bg-[#090d16] border-[#1f2937] hover:border-[#00A3E0]/40'
+                        }`}
                       >
                         <div
                           className={`shrink-0 flex h-9 w-9 items-center justify-center rounded-lg border ${style.bg} ${style.border} ${style.color}`}
@@ -419,14 +536,28 @@ const NotificationsPage = () => {
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
-                            <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#00A3E0] transition-colors">
+                            <h4
+                              className={`text-xs sm:text-sm font-bold truncate transition-colors ${
+                                theme === 'light'
+                                  ? 'text-slate-900 group-hover:text-[#0284c7]'
+                                  : 'text-white group-hover:text-[#00A3E0]'
+                              }`}
+                            >
                               {item.title}
                             </h4>
-                            <span className="shrink-0 text-[10px] text-slate-400">
+                            <span
+                              className={`shrink-0 text-[10px] ${
+                                theme === 'light' ? 'text-slate-500' : 'text-slate-400'
+                              }`}
+                            >
                               {item.time}
                             </span>
                           </div>
-                          <p className="text-xs text-[#94a3b8] line-clamp-2 mt-1">
+                          <p
+                            className={`text-xs line-clamp-2 mt-1 ${
+                              theme === 'light' ? 'text-slate-600' : 'text-[#94a3b8]'
+                            }`}
+                          >
                             {item.message}
                           </p>
                         </div>
@@ -435,10 +566,18 @@ const NotificationsPage = () => {
                   })
                 ) : (
                   <div className="py-12 text-center">
-                    <p className="text-sm font-bold text-white">
+                    <p
+                      className={`text-sm font-bold ${
+                        theme === 'light' ? 'text-slate-900' : 'text-white'
+                      }`}
+                    >
                       Aucun résultat pour « {searchQuery} »
                     </p>
-                    <p className="text-xs text-[#94a3b8] mt-1">
+                    <p
+                      className={`text-xs mt-1 ${
+                        theme === 'light' ? 'text-slate-500' : 'text-[#94a3b8]'
+                      }`}
+                    >
                       Essayez avec un autre mot-clé (ex. : M-Pesa, Auto, Santé, Sinistre).
                     </p>
                   </div>

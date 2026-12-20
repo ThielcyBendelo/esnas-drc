@@ -39,11 +39,13 @@ import rc_pro from '../assets/rc.jpg';
 import chantier from '../assets/chantier.jpg';
 import micro from '../assets/mc.jpg';
 import cyber from '../assets/cyber.jpg';
+import { useTheme } from '../contexts/ThemeContext';
 
 export default function Home() {
   const navigate = useNavigate();
   const [activeProduct, setActiveProduct] = useState(0);
   const [isProtectionsOpen, setIsProtectionsOpen] = useState(false);
+  const { theme } = useTheme();
 
 // 2. Tableau complet des 15 produits / branches :
 const products = [
@@ -285,90 +287,125 @@ const products = [
           </div>
         </div>
 
-        {/* Grille principale Hero */}
+{/* Grille principale Hero */}
 <div className="mx-auto grid max-w-7xl items-center gap-4 px-3 pb-2 pt-1 sm:px-6 lg:min-h-[390px] lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-10 lg:px-8 lg:pb-8 lg:pt-3">
   
   {/* Colonne Gauche : Masquée sur mobile, visible sur desktop */}
   <div className="relative z-10 py-1 lg:py-2">
-            <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-              <span className="hero-kicker hidden border-l-2 border-[#00A3E0] bg-[#111827] px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-[#CE1126] shadow-sm lg:inline-flex">
-                Protection accessible en RDC, en Afrique et dans le monde
-              </span>
+    <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+      <span
+        className={`hero-kicker hidden border-l-2 border-[#00A3E0] px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-[#CE1126] shadow-sm lg:inline-flex transition-colors duration-300 ${
+          theme === 'light'
+            ? 'bg-white border border-slate-200 border-l-2 border-l-[#00A3E0]'
+            : 'bg-[#111827]'
+        }`}
+      >
+        Protection accessible en RDC, en Afrique et dans le monde
+      </span>
 
-              <h1 className="mt-2.5 hidden max-w-xl text-3xl font-black leading-[1.02] tracking-tight text-white xl:text-5xl lg:block">
-                Protégez ceux qui comptent, <span className="text-[#00A3E0]">où qu’ils vivent.</span>
-              </h1>
+      <h1
+        className={`mt-2.5 hidden max-w-xl text-3xl font-black leading-[1.02] tracking-tight xl:text-5xl lg:block transition-colors duration-300 ${
+          theme === 'light' ? 'text-slate-900' : 'text-white'
+        }`}
+      >
+        Protégez ceux qui comptent, <span className="text-[#00A3E0]">où qu’ils vivent.</span>
+      </h1>
 
-              <p className="mt-3 hidden max-w-lg text-sm leading-relaxed text-slate-300 lg:block">
-                ESNAS simplifie l’assurance pour vous et vos proches : choisissez une couverture, payez depuis votre pays et suivez chaque étape depuis un seul espace.
-              </p>
+      <p
+        className={`mt-3 hidden max-w-lg text-sm leading-relaxed lg:block transition-colors duration-300 ${
+          theme === 'light' ? 'text-slate-600' : 'text-slate-300'
+        }`}
+      >
+        ESNAS simplifie l’assurance pour vous et vos proches : choisissez une couverture, payez depuis votre pays et suivez chaque étape depuis un seul espace.
+      </p>
 
-              {/* BOUTONS D'ACTION : MASQUÉS SUR MOBILE */}
-              <div className="mt-5 hidden lg:flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => navigate(product.path)}
-                  className="px-4 py-2.5 bg-[#CE1126] hover:bg-[#a80d1e] text-white font-black text-[11px] uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors rounded-none shadow-lg cursor-pointer"
-                >
-                  <span>{product.action}</span>
-                  <FaArrowRight className="text-xs" />
-                </button>
+      {/* BOUTONS D'ACTION : MASQUÉS SUR MOBILE */}
+      <div className="mt-5 hidden lg:flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={() => navigate(product.path)}
+          className="px-4 py-2.5 bg-[#CE1126] hover:bg-[#a80d1e] text-white font-black text-[11px] uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors rounded-none shadow-lg cursor-pointer"
+        >
+          <span>{product.action}</span>
+          <FaArrowRight className="text-xs" />
+        </button>
 
-                <button
-                  type="button"
-                  onClick={() => navigate('/work')}
-                  className="px-4 py-2.5 bg-[#111827] hover:bg-slate-800 border border-slate-700 text-white font-black text-[11px] uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors rounded-none cursor-pointer"
-                >
-                  <FaCalculator className="text-[#00A3E0] text-xs" />
-                  <span>Simuler un devis</span>
-                </button>
-              </div>
+        <button
+          type="button"
+          onClick={() => navigate('/work')}
+          className={`px-4 py-2.5 border font-black text-[11px] uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors rounded-none cursor-pointer ${
+            theme === 'light'
+              ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-900 shadow-sm'
+              : 'bg-[#111827] hover:bg-slate-800 border-slate-700 text-white'
+          }`}
+        >
+          <FaCalculator className="text-[#00A3E0] text-xs" />
+          <span>Simuler un devis</span>
+        </button>
+      </div>
 
-            {/* 1. BLOC VISUEL MOBILE UNIQUEMENT */}
-    <div 
-      onClick={() => navigate(product.path)}
-      className="relative h-[calc(100dvh-215px)] min-h-[430px] max-h-[620px] w-full overflow-hidden border border-slate-800 bg-[#07111f] shadow-2xl lg:hidden cursor-pointer"
-    >
-      <AnimatePresence mode="wait">
-        <Motion.img
-          key={product.id}
-          src={product.image}
-          alt={product.label}
-          initial={{ opacity: 0, scale: 1.03 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.45 }}
-          className="h-full w-full object-cover object-center opacity-85"
-        />
-      </AnimatePresence>
+      {/* 1. BLOC VISUEL MOBILE UNIQUEMENT */}
+      <div 
+        onClick={() => navigate(product.path)}
+        className={`relative h-[calc(100dvh-215px)] min-h-[430px] max-h-[620px] w-full overflow-hidden border lg:hidden cursor-pointer transition-all duration-300 ${
+          theme === 'light'
+            ? 'border-slate-200 bg-slate-100 shadow-[0_12px_35px_rgba(15,23,42,0.12)]'
+            : 'border-slate-800 bg-[#07111f] shadow-2xl'
+        }`}
+      >
+        <AnimatePresence mode="wait">
+          <Motion.img
+            key={product.id}
+            src={product.image}
+            alt={product.label}
+            initial={{ opacity: 0, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45 }}
+            className={`h-full w-full object-cover object-center transition-opacity ${
+              theme === 'light' ? 'opacity-95' : 'opacity-85'
+            }`}
+          />
+        </AnimatePresence>
 
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050811] via-[#050811]/90 to-transparent p-4 flex flex-col justify-end">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <span
-                      className="grid h-6 w-6 place-items-center"
-                      style={{ backgroundColor: `${product.color}25`, color: product.color }}
-                    >
-                      <ProductIcon size={12} />
-                    </span>
-                    <span className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-300">
-                      {product.eyebrow}
-                    </span>
-                  </div>
-
-                  <h2 className="text-base sm:text-lg font-black leading-tight text-white">
-                    {product.title}
-                  </h2>
-
-                  <p className="mt-1 text-[11px] text-slate-300 line-clamp-2 leading-snug">
-                    {product.description}
-                  </p>
-                </div>
-              </div>
-            </Motion.div>
+        <div
+          className={`absolute inset-x-0 bottom-0 p-4 flex flex-col justify-end ${
+            theme === 'light'
+              ? 'bg-gradient-to-t from-slate-950/95 via-slate-900/80 to-transparent'
+              : 'bg-gradient-to-t from-[#050811] via-[#050811]/90 to-transparent'
+          }`}
+        >
+          <div className="flex items-center gap-2 mb-1.5">
+            <span
+              className="grid h-6 w-6 place-items-center"
+              style={{ backgroundColor: `${product.color}30`, color: product.color }}
+            >
+              <ProductIcon size={12} />
+            </span>
+            <span className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-200 !text-slate-200">
+              {product.eyebrow}
+            </span>
           </div>
 
-          {/* Colonne Droite : Visuel & Carte Produit (DESKTOP UNIQUEMENT) */}
-          <div className="relative hidden lg:block h-[350px] overflow-hidden border border-slate-800 bg-[#07111f] shadow-2xl">
+          <h2 className="text-base sm:text-lg font-black leading-tight text-white !text-white">
+            {product.title}
+          </h2>
+
+          <p className="mt-1 text-[11px] text-slate-200 !text-slate-200 line-clamp-2 leading-snug">
+            {product.description}
+          </p>
+        </div>
+      </div>
+    </Motion.div>
+  </div>
+                    {/* Colonne Droite : Visuel & Carte Produit (DESKTOP UNIQUEMENT) */}
+          <div
+            className={`relative hidden lg:block h-[350px] overflow-hidden border transition-all duration-300 ${
+              theme === 'light'
+                ? 'border-slate-200 bg-slate-100 shadow-[0_12px_35px_rgba(15,23,42,0.12)]'
+                : 'border-slate-800 bg-[#07111f] shadow-2xl'
+            }`}
+          >
             <AnimatePresence mode="wait">
               <Motion.img
                 key={product.id}
@@ -378,29 +415,37 @@ const products = [
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.5 }}
-                className="h-full w-full object-cover object-center opacity-80"
+                className={`h-full w-full object-cover object-center transition-opacity ${
+                  theme === 'light' ? 'opacity-95' : 'opacity-80'
+                }`}
               />
             </AnimatePresence>
 
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050811] via-[#050811]/90 to-transparent p-5 flex items-end justify-between gap-4">
+            <div
+              className={`absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-4 ${
+                theme === 'light'
+                  ? 'bg-gradient-to-t from-slate-950/95 via-slate-900/85 to-transparent'
+                  : 'bg-gradient-to-t from-[#050811] via-[#050811]/90 to-transparent'
+              }`}
+            >
               <div className="max-w-md">
                 <div className="flex items-center gap-2 mb-1.5">
                   <span
                     className="grid h-7 w-7 place-items-center"
-                    style={{ backgroundColor: `${product.color}25`, color: product.color }}
+                    style={{ backgroundColor: `${product.color}30`, color: product.color }}
                   >
                     <ProductIcon size={14} />
                   </span>
-                  <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-300">
+                  <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-200 !text-slate-200">
                     {product.eyebrow}
                   </span>
                 </div>
 
-                <h2 className="text-lg font-black leading-snug text-white">
+                <h2 className="text-lg font-black leading-snug text-white !text-white">
                   {product.title}
                 </h2>
 
-                <p className="mt-1 text-xs text-slate-300 line-clamp-2 leading-relaxed">
+                <p className="mt-1 text-xs text-slate-200 !text-slate-200 line-clamp-2 leading-relaxed">
                   {product.description}
                 </p>
               </div>
@@ -408,7 +453,11 @@ const products = [
               <button
                 type="button"
                 onClick={() => navigate(product.path)}
-                className="hidden lg:inline-flex shrink-0 items-center gap-2 bg-[#111827]/95 hover:bg-[#CE1126] border border-slate-700 hover:border-[#CE1126] px-3.5 py-2 text-[10px] font-black uppercase tracking-wider text-white transition-colors rounded-none cursor-pointer"
+                className={`hidden lg:inline-flex shrink-0 items-center gap-2 border px-3.5 py-2 text-[10px] font-black uppercase tracking-wider transition-colors rounded-none cursor-pointer ${
+                  theme === 'light'
+                    ? 'bg-white hover:bg-[#CE1126] border-white hover:border-[#CE1126] text-slate-900 hover:text-white shadow-md'
+                    : 'bg-[#111827]/95 hover:bg-[#CE1126] border-slate-700 hover:border-[#CE1126] text-white'
+                }`}
               >
                 <span>Explorer</span>
                 <FaArrowRight size={10} />
@@ -418,6 +467,6 @@ const products = [
 
         </div>
       </section>
-</div>
+    </div>
   );
 }

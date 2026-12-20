@@ -15,20 +15,30 @@ export const useTheme = () => {
 
 // Provider du thème
 export const ThemeProvider = ({ children }) => {
-  const [theme] = useState('dark');
+  const [theme, setTheme] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('theme') || 'dark';
+    }
+    return 'dark';
+  });
 
-  // Appliquer le thème au document
+  // Appliquer le thème au document (HTML)
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    localStorage.setItem('theme', 'dark');
-
-    return () => document.documentElement.classList.remove('dark');
+    const root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    root.classList.toggle('dark', theme === 'dark');
+    root.classList.toggle('light', theme === 'light');
+    localStorage.setItem('theme', theme);
   }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const value = {
     theme,
-    toggleTheme: () => {},
+    setTheme,
+    toggleTheme,
     isDark: theme === 'dark',
     isLight: theme === 'light',
   };

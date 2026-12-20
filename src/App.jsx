@@ -8,6 +8,12 @@ import { LanguageProvider } from './contexts/LanguageContext.jsx';
 import WhatsAppSupportModal from './components/WhatsAppSupportModal';
 import BottomLiquidNav from './components/BottomLiquidNav';
 import { NavigationProvider } from './contexts/NavigationContext';
+import PrivacyCenterPage from './pages/PrivacyCenterPage';
+import OrdersPaymentsPage from './pages/OrdersPaymentsPage';
+import AntiFraudCenterPage from './pages/AntiFraudCenterPage';
+import SupportCenterPage from './pages/SupportCenterPage';
+import TermsRegulationsPage from './pages/TermsRegulationsPage';
+import { ThemeModal, LanguageModal, ReportProblemModal } from './components/QuickSettingsModals';
 
 // =========================================================================
 // 1. PORTAIL PUBLIC : VITRINE & TUNNELS (Dossier src/pages/)
@@ -75,6 +81,18 @@ const AnimatedRoutes = () => {
   return (
     <AnimatePresence mode="wait" initial={false}>
       <Routes location={location} key={location.pathname}>
+        <Route 
+  path="/apparence" 
+  element={<ThemeModal isOpen={true} onClose={() => window.history.back()} />} 
+/>
+<Route 
+  path="/langue" 
+  element={<LanguageModal isOpen={true} onClose={() => window.history.back()} />} 
+/>
+<Route 
+  path="/signaler-probleme" 
+  element={<ReportProblemModal isOpen={true} onClose={() => window.history.back()} />} 
+/>
         {/* --- PORTAIL ASSURÉ PUBLIC --- */}
         <Route path="/" element={<PageTransition><Home /></PageTransition>} />
         <Route path="/formules" element={<PageTransition><FormulesPage /></PageTransition>} />
@@ -93,9 +111,14 @@ const AnimatedRoutes = () => {
         <Route path="/partenaires-garanties" element={<PageTransition><PartnersPage /></PageTransition>} />
         <Route path="/verification-hopital" element={<PageTransition><HospitalVerifyPage /></PageTransition>} />
         <Route path="/hopital/verifier" element={<PageTransition><HospitalVerifyPage /></PageTransition>} />
-        <Route 
-  path="/notifications" element={<PageTransition><NotificationsPage /></PageTransition>} />
-        
+        <Route path="/notifications" element={<PageTransition><NotificationsPage /></PageTransition>} />
+        <Route path="/centre-confidentialite" element={<PageTransition><PrivacyCenterPage /></PageTransition>} />
+        <Route path="/commandes-paiements" element={<PageTransition><OrdersPaymentsPage /></PageTransition>} />
+        <Route path="/protection-arnaques" element={<PageTransition><AntiFraudCenterPage /></PageTransition>} />
+        <Route path="/assistance" element={<PageTransition><SupportCenterPage /></PageTransition>} />
+        <Route path="/conditions-generales" element={<PageTransition><TermsRegulationsPage /></PageTransition>} />
+
+
         {/* --- ACCÈS SÉCURISÉS --- */}
         <Route path="/login" element={<PageTransition><SecureLogin /></PageTransition>} />
         <Route path="/register" element={<PageTransition><SecureRegister /></PageTransition>} />

@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ThemeModal, LanguageModal, ReportProblemModal } from './QuickSettingsModals';
 import { createPortal } from 'react-dom';
+import { useTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 // Services
 import audioService from '../services/audioService';
 import authService from '../services/authService';
@@ -19,7 +22,14 @@ import {
   FaSearch, FaUserShield, FaUserCircle,
   FaCalculator, FaBriefcaseMedical, FaHome, FaChevronDown, FaSignOutAlt,
   FaHeartbeat, FaCar, FaGraduationCap, FaPlaneDeparture, FaBuilding, FaUsers, FaHardHat, FaFacebook,
-  FaLinkedin
+  FaLinkedin, 
+  FaUserSecret,
+  FaCreditCard,
+  FaAdjust,
+  FaGlobe,
+  FaHeadset,
+  FaBug,
+  FaGavel
 } from 'react-icons/fa';
 import { FaWhatsapp } from 'react-icons/fa';
 
@@ -45,7 +55,10 @@ export default function NavbarSecured() {
   const location = useLocation();
   const userMenuRef = useRef(null);
   const modalInputRef = useRef(null);
-  
+  const [activeModal, setActiveModal] = useState(null); // 'theme' | 'language' | 'report' | null
+  const { theme, setTheme, toggleTheme } = useTheme();
+  const { language, setLanguage, changeLanguage } = useLanguage();
+
   // États d'affichage de l'interface
   const [isOpen, setIsOpen] = useState(false); // Menu mobile plein écran
   const [isAuthenticated, setIsAuthenticated] = useState(() => authService.isLoggedIn());
@@ -72,6 +85,14 @@ export default function NavbarSecured() {
   document.body.classList.toggle('hide-mobile-nav', isFullscreenActive);
   return () => document.body.classList.remove('hide-mobile-nav');
 }, [isOpen, searchOpen, searchQuery]);
+
+// 2. À ajouter dans le corps du composant NavbarSecured (juste sous const [isOpen, setIsOpen] = useState(false);) :
+const [openCategory, setOpenCategory] = useState('offres');
+
+const toggleCategory = (id) => {
+  setOpenCategory((prev) => (prev === id ? null : id));
+};
+
 
   // Focus automatique dans l'input du modal dès son ouverture
   useEffect(() => {
@@ -142,6 +163,20 @@ export default function NavbarSecured() {
     setSearchQuery("");
     setUserMenuOpen(false);
     if (audioService?.playNavigate) audioService.playNavigate();
+
+    if (href === '/apparence') {
+      setActiveModal('theme');
+      return;
+    }
+    if (href === '/langue') {
+      setActiveModal('language');
+      return;
+    }
+    if (href === '/signaler-probleme') {
+      setActiveModal('report');
+      return;
+    }
+
     navigate(href);
   };
 
@@ -187,24 +222,43 @@ export default function NavbarSecured() {
   );
 
   const navCategories = [
-    {
-      id: "offres",
-      label: "Assurances",
-      items: [
-        { href: '/', label: 'Accueil', icon: <FaHome /> },
-        { href: '/simulateur', label: 'Simulateur Devis', icon: <FaCalculator /> },
-        { href: '/packs-micro', label: 'Packs Micro-Assurance', icon: <FaShieldAlt /> }
-      ]
-    },
-    {
-      id: "services",
-      label: "Services",
-      items: [
-        { href: '/verification-hopital', label: 'Vérif. Hôpital', icon: <FaShieldAlt /> },
-        { href: '/declaration-sinistre', label: 'Déclarer un Sinistre', icon: <FaFileContract /> }
-      ]
-    }
-  ];
+  {
+    id: "offres",
+    label: "Assurances",
+    items: [
+      { href: '/', label: 'Accueil', icon: <FaHome /> },
+      { href: '/simulateur', label: 'Simulateur Devis', icon: <FaCalculator /> },
+    ]
+  },
+  {
+    id: "services",
+    label: "Services",
+    items: [
+      { href: '/verification-hopital', label: 'Vérif. Hôpital', icon: <FaShieldAlt /> },
+      { href: '/declaration-sinistre', label: 'Déclarer un Sinistre', icon: <FaFileContract /> }
+    ]
+  },
+  {
+    id: "parametres",
+    label: "Paramètres et confidentialité",
+    items: [
+      { href: '/centre-confidentialite', label: 'Centre de confidentialité', icon: <FaUserSecret /> },
+      { href: '/commandes-paiements', label: 'Commandes et paiements', icon: <FaCreditCard /> },
+      { href: '/apparence', label: 'Mode Sombre & Claire', icon: <FaAdjust /> },
+      { href: '/langue', label: "Langue de l'application", icon: <FaGlobe /> }
+    ]
+  },
+  {
+    id: "aide",
+    label: "Aide et assistance",
+    items: [
+      { href: '/protection-arnaques', label: 'Centre de protection contre les arnaques', icon: <FaUserShield /> },
+      { href: '/assistance', label: 'Assistance', icon: <FaHeadset /> },
+      { href: '/signaler-probleme', label: 'Signaler un problème', icon: <FaBug /> },
+      { href: '/conditions-generales', label: 'Conditions générales et règlements', icon: <FaGavel /> }
+    ]
+  }
+];
 
   if (isAuthenticated && dashboardMenuItems.length > 0) {
     navCategories.push({
@@ -223,14 +277,18 @@ export default function NavbarSecured() {
 
   return (
     <div data-language-scope="navbar">
-      {/* ================= 1. BARRE DE NAVIGATION SECURED (MASQUÉE SI RECHERCHE OU MENU MOBILE PLEIN ÉCRAN ACTIF) ================= */}
+           {/* ================= 1. BARRE DE NAVIGATION SECURED (ADAPTATIVE SOMBRE / CLAIRE) ================= */}
       <nav
         className={`navbar-main fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 ease-out ${
           isSearchModalVisible || isOpen ? 'hidden' : 'block'
         } ${
-          isSticky
-            ? 'bg-[#090d16]/85 backdrop-blur-xl backdrop-saturate-150 border-b border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.75)]'
-            : 'bg-[#090d16] backdrop-blur-none border-b border-slate-900'
+          theme === 'light'
+            ? isSticky
+              ? 'bg-white/90 backdrop-blur-xl backdrop-saturate-150 border-b border-slate-200/90 shadow-[0_8px_30px_rgba(15,23,42,0.08)]'
+              : 'bg-white border-b border-slate-200'
+            : isSticky
+              ? 'bg-[#090d16]/85 backdrop-blur-xl backdrop-saturate-150 border-b border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.75)]'
+              : 'bg-[#090d16] backdrop-blur-none border-b border-slate-900'
         }`}
       >
         {/* Fine ligne lumineuse rouge ESNAs au scroll */}
@@ -246,36 +304,51 @@ export default function NavbarSecured() {
               isSticky ? 'h-14' : 'h-15 sm:h-16'
             }`}
           >
-          {/* Gauche : Bouton Menu Mobile + Logo */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsOpen(true)}
-              className="navbar-menu-toggle p-2 bg-[#111827] border border-slate-800 text-white hover:border-[#CE1126] hover:text-[#CE1126] transition-all focus:outline-none rounded-none lg:hidden cursor-pointer"
-              aria-label="Ouvrir le menu"
-            >
-              <FaBars size={16} />
-            </button>
+            {/* Gauche : Bouton Menu Mobile + Logo */}
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsOpen(true)}
+                className={`navbar-menu-toggle p-2 border transition-all focus:outline-none rounded-none lg:hidden cursor-pointer ${
+                  theme === 'light'
+                    ? 'bg-slate-100 border-slate-200 text-slate-900 hover:border-[#CE1126] hover:text-[#CE1126]'
+                    : 'bg-[#111827] border-slate-800 text-white hover:border-[#CE1126] hover:text-[#CE1126]'
+                }`}
+                aria-label="Ouvrir le menu"
+              >
+                <FaBars size={16} />
+              </button>
 
-            <MotionDiv
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="flex items-center gap-2 cursor-pointer shrink-0 group select-none"
-              onClick={(e) => handleNavClick('/', e)}
-            >
-              <div className="flex items-baseline font-black tracking-tight text-lg md:text-xl text-white uppercase">
-                ESNA
-                <span className="text-[#CE1126] lowercase font-extrabold -ml-[1px] transition-transform duration-300 group-hover:scale-110">
-                  s
+              <MotionDiv
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="flex items-center gap-2 cursor-pointer shrink-0 group select-none"
+                onClick={(e) => handleNavClick('/', e)}
+              >
+                <div
+                  className={`flex items-baseline font-black tracking-tight text-lg md:text-xl uppercase transition-colors ${
+                    theme === 'light' ? 'text-slate-900' : 'text-white'
+                  }`}
+                >
+                  ESNA
+                  <span className="text-[#CE1126] lowercase font-extrabold -ml-[1px] transition-transform duration-300 group-hover:scale-110">
+                    s
+                  </span>
+                </div>
+                <span
+                  className={`px-1.5 py-0.5 text-[9px] font-black uppercase tracking-widest border ${
+                    theme === 'light'
+                      ? 'bg-[#CE1126]/10 border-[#CE1126]/30 text-[#CE1126]'
+                      : 'bg-[#CE1126]/15 border-[#CE1126]/40 text-[#CE1126]'
+                  }`}
+                >
+                  RDC
                 </span>
-              </div>
-              <span className="px-1.5 py-0.5 bg-[#CE1126]/15 border border-[#CE1126]/40 text-[#CE1126] text-[9px] font-black uppercase tracking-widest">
-                RDC
-              </span>
-            </MotionDiv>
-          </div>
+              </MotionDiv>
+            </div>
 
-          {/* Centre : Icône seule sur mobile, Barre complète dès sm: (640px+) */}
+
+         {/* Centre : Icône seule sur mobile, Barre complète dès sm: (640px+) */}
 <div className="flex items-center justify-end sm:justify-center sm:flex-1 max-w-xl mx-auto px-1 sm:px-3">
   
   {/* Version Mobile (< 640px) : Bouton icône uniquement */}
@@ -283,7 +356,11 @@ export default function NavbarSecured() {
     type="button"
     onClick={() => setSearchOpen(true)}
     aria-label="Rechercher"
-    className="flex sm:hidden h-9 w-9 items-center justify-center bg-[#111827] border border-slate-800 hover:border-[#CE1126]/70 text-slate-300 hover:text-white transition-colors shrink-0"
+    className={`flex sm:hidden h-9 w-9 items-center justify-center border transition-colors shrink-0 ${
+      theme === 'light'
+        ? 'bg-slate-100 border-slate-200 hover:border-[#CE1126] text-slate-700 hover:text-[#CE1126]'
+        : 'bg-[#111827] border-slate-800 hover:border-[#CE1126]/70 text-slate-300 hover:text-white'
+    }`}
   >
     <FaSearch className="text-xs" />
   </button>
@@ -291,9 +368,17 @@ export default function NavbarSecured() {
   {/* Version Desktop / Tablette (640px+) : Barre de recherche complète */}
   <div
     onClick={() => setSearchOpen(true)}
-    className="hidden sm:flex relative items-center w-full bg-[#111827] border border-slate-800 hover:border-[#CE1126]/70 focus-within:border-[#CE1126] transition-colors cursor-text"
+    className={`hidden sm:flex relative items-center w-full border transition-colors cursor-text ${
+      theme === 'light'
+        ? 'bg-slate-100 border-slate-200 hover:border-[#CE1126]/70 focus-within:border-[#CE1126] focus-within:bg-white'
+        : 'bg-[#111827] border-slate-800 hover:border-[#CE1126]/70 focus-within:border-[#CE1126]'
+    }`}
   >
-    <FaSearch className="ml-3 text-slate-400 text-xs shrink-0" />
+    <FaSearch
+      className={`ml-3 text-xs shrink-0 ${
+        theme === 'light' ? 'text-slate-500' : 'text-slate-400'
+      }`}
+    />
     <input
       type="text"
       value={searchQuery}
@@ -303,9 +388,19 @@ export default function NavbarSecured() {
         if (!searchOpen) setSearchOpen(true);
       }}
       placeholder="Rechercher un contrat, pack santé, auto, scolaire..."
-      className="w-full bg-transparent px-3 py-2 text-sm font-semibold text-white placeholder-slate-500 outline-none"
+      className={`w-full bg-transparent px-3 py-2 text-sm font-semibold outline-none ${
+        theme === 'light'
+          ? 'text-slate-900 placeholder-slate-400'
+          : 'text-white placeholder-slate-500'
+      }`}
     />
-    <span className="mr-2 px-2 py-0.5 bg-[#090d16] border border-slate-800 text-[9px] font-black uppercase tracking-wider text-slate-400 shrink-0">
+    <span
+      className={`mr-2 px-2 py-0.5 border text-[9px] font-black uppercase tracking-wider shrink-0 ${
+        theme === 'light'
+          ? 'bg-white border-slate-200 text-slate-600'
+          : 'bg-[#090d16] border-slate-800 text-slate-400'
+      }`}
+    >
       Rechercher
     </span>
   </div>
@@ -523,101 +618,227 @@ export default function NavbarSecured() {
         document.body
       )}
 
-    {/* ================= 3. MENU MOBILE PLEIN ÉCRAN (MASQUE LA BARRE MOBILE) ================= */}
+            {/* ================= 3. MENU MOBILE TIROIR COMPACT & ACCORDÉON ================= */}
     {typeof document !== 'undefined' &&
       createPortal(
         <AnimatePresence>
           {isOpen && (
-            <MotionDiv
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'tween', duration: 0.25 }}
-              className="fixed inset-0 z-[9999] bg-[#090d16] text-white flex flex-col h-screen w-screen overflow-y-auto lg:hidden"
-            >
-              {/* En-tête Menu Mobile */}
-              <div className="flex items-center justify-between px-4 h-16 border-b border-slate-800 shrink-0">
-                <div className="flex items-baseline font-black tracking-tight text-xl text-white uppercase">
-                  ESNA<span className="text-[#CE1126] lowercase font-extrabold">s</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="p-2 bg-[#111827] border border-slate-800 text-white hover:border-[#CE1126]"
-                  aria-label="Fermer le menu"
-                >
-                  <FaTimes size={18} />
-                </button>
-              </div>
+            <div className="fixed inset-0 z-[9999] flex lg:hidden">
+              {/* Fond semi-transparent à droite (clic pour fermer) */}
+              <MotionDiv
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsOpen(false)}
+                className={`fixed inset-0 backdrop-blur-sm ${
+                  theme === 'light' ? 'bg-slate-900/40' : 'bg-black/75'
+                }`}
+              />
 
-              {/* Liens principaux plein écran */}
-              <div className="flex-1 px-4 py-6 space-y-6">
-                {navCategories.map((cat) => (
-                  <div key={cat.id} className="space-y-2">
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#CE1126]">
-                      {cat.label}
-                    </p>
-                    <div className="space-y-1.5">
-                      {cat.items.map((item) => (
-                        <button
-                          key={item.href}
-                          type="button"
-                          onClick={(e) => handleNavClick(item.href, e)}
-                          className="w-full flex items-center gap-3 px-4 py-3 bg-[#111827] border border-slate-800 text-sm font-bold text-white hover:border-[#CE1126] text-left"
-                        >
-                          <span className="text-[#CE1126]">{item.icon}</span>
-                          <span>{item.label}</span>
-                        </button>
-                      ))}
-                    </div>
+              {/* Panneau latéral à largeur réduite (82% de l'écran, max 310px) */}
+              <MotionDiv
+                initial={{ x: '-100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '-100%' }}
+                transition={{ type: 'tween', duration: 0.25 }}
+                className={`relative z-10 w-[82%] max-w-[310px] h-[100dvh] border-r flex flex-col overflow-hidden transition-colors ${
+                  theme === 'light'
+                    ? 'bg-white text-slate-900 border-slate-200 shadow-[10px_0_40px_rgba(15,23,42,0.15)]'
+                    : 'bg-[#090d16] text-white border-slate-800 shadow-[10px_0_40px_rgba(0,0,0,0.85)]'
+                }`}
+              >
+                {/* En-tête Menu Mobile */}
+                <div
+                  className={`flex items-center justify-between px-4 h-16 border-b shrink-0 ${
+                    theme === 'light' ? 'border-slate-200 bg-white' : 'border-slate-800 bg-[#090d16]'
+                  }`}
+                >
+                  <div
+                    className={`flex items-baseline font-black tracking-tight text-xl uppercase ${
+                      theme === 'light' ? 'text-slate-900' : 'text-white'
+                    }`}
+                  >
+                    ESNA<span className="text-[#CE1126] lowercase font-extrabold">s</span>
                   </div>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={(e) => handleNavClick('/packs-micro', e)}
-                  className="w-full py-3.5 px-4 bg-[#CE1126] text-white font-black text-xs uppercase tracking-widest text-center cursor-pointer"
-                >
-                  Voir tous les Packs Micro-Assurance
-                </button>
-
-                {isAuthenticated ? (
                   <button
                     type="button"
-                    onClick={handleLogout}
-                    className="w-full py-3 px-4 bg-[#111827] border border-red-900/60 text-red-400 font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"
+                    onClick={() => setIsOpen(false)}
+                    className={`p-2 border transition-colors ${
+                      theme === 'light'
+                        ? 'bg-slate-100 border-slate-200 text-slate-900 hover:border-[#CE1126] hover:text-[#CE1126]'
+                        : 'bg-[#111827] border-slate-800 text-white hover:border-[#CE1126]'
+                    }`}
+                    aria-label="Fermer le menu"
                   >
-                    <FaSignOutAlt />
-                    <span>Déconnexion</span>
+                    <FaTimes size={16} />
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={(e) => handleNavClick('/login', e)}
-                    className="w-full py-3 px-4 bg-[#111827] border border-slate-800 text-white font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <FaUserCircle />
-                    <span>Connexion</span>
-                  </button>
-                )}
-              </div>
-
-              {/* Pied du Menu Mobile */}
-              <div className="p-4 border-t border-slate-800 bg-[#050811] flex items-center justify-between text-slate-400 text-xs">
-                <span>© ESNAs RDC • Agréé ARCA</span>
-                <div className="flex items-center gap-3 text-base">
-                  <FaWhatsapp className="text-emerald-400" />
-                  <FaFacebook />
-                  <FaLinkedin />
                 </div>
-              </div>
-            </MotionDiv>
+
+                {/* Liste des catégories dépliables (Filtres accordéon) */}
+                <div className="flex-1 overflow-y-auto px-3.5 py-4 space-y-2.5">
+                  {navCategories.map((cat) => {
+                    const isExpanded = openCategory === cat.id;
+
+                    return (
+                      <div
+                        key={cat.id}
+                        className={`border transition-colors ${
+                          theme === 'light'
+                            ? isExpanded
+                              ? 'bg-slate-50 border-[#CE1126]/60'
+                              : 'bg-slate-50/60 border-slate-200 hover:border-slate-300'
+                            : isExpanded
+                              ? 'bg-[#111827]/90 border-[#CE1126]/60'
+                              : 'bg-[#111827]/40 border-slate-800 hover:border-slate-700'
+                        }`}
+                      >
+                        {/* Bouton Catégorie cliquable */}
+                        <button
+                          type="button"
+                          onClick={() => toggleCategory(cat.id)}
+                          aria-expanded={isExpanded}
+                          className="w-full flex items-center justify-between px-3.5 py-3 text-left"
+                        >
+                          <span
+                            className={`text-[11px] font-black uppercase tracking-[0.14em] ${
+                              isExpanded
+                                ? 'text-[#CE1126]'
+                                : theme === 'light'
+                                  ? 'text-slate-800'
+                                  : 'text-slate-200'
+                            }`}
+                          >
+                            {cat.label}
+                          </span>
+                          <FaChevronDown
+                            size={11}
+                            className={`transition-transform duration-200 ${
+                              isExpanded
+                                ? 'rotate-180 text-[#CE1126]'
+                                : theme === 'light'
+                                  ? 'text-slate-500'
+                                  : 'text-slate-400'
+                            }`}
+                          />
+                        </button>
+
+                        {/* Sous-catégories affichées au clic */}
+                        <AnimatePresence initial={false}>
+                          {isExpanded && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className={`overflow-hidden border-t ${
+                                theme === 'light'
+                                  ? 'border-slate-200 bg-slate-100/70'
+                                  : 'border-slate-800/80 bg-[#090d16]/60'
+                              }`}
+                            >
+                              <div className="p-2 space-y-1">
+                                {cat.items.map((item) => (
+                                  <button
+                                    key={item.href}
+                                    type="button"
+                                    onClick={(e) => handleNavClick(item.href, e)}
+                                    className={`w-full flex items-center gap-3 px-3 py-2.5 border text-xs font-bold text-left transition-all ${
+                                      theme === 'light'
+                                        ? 'bg-white hover:bg-slate-50 border-slate-200/80 hover:border-[#CE1126]/50 text-slate-800 hover:text-slate-950'
+                                        : 'bg-[#111827] hover:bg-[#1a2234] border-transparent hover:border-[#CE1126]/50 text-slate-200 hover:text-white'
+                                    }`}
+                                  >
+                                    <span className="text-[#CE1126] shrink-0">{item.icon}</span>
+                                    <span className="leading-snug">{item.label}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
+
+                  {/* Boutons d'action principaux */}
+                  <div className="pt-3 space-y-2">
+                    <button
+                      type="button"
+                      onClick={(e) => handleNavClick('/packs-micro', e)}
+                      className="w-full py-3 px-3 bg-[#CE1126] hover:bg-[#b00e20] text-white font-black text-[11px] uppercase tracking-widest text-center cursor-pointer transition-colors"
+                    >
+                      Voir tous les Packs Micro-Assurance
+                    </button>
+
+                    {isAuthenticated ? (
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className={`w-full py-2.5 px-3 border font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer ${
+                          theme === 'light'
+                            ? 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100'
+                            : 'bg-[#111827] border-red-900/60 text-red-400'
+                        }`}
+                      >
+                        <FaSignOutAlt />
+                        <span>Déconnexion</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => handleNavClick('/login', e)}
+                        className={`w-full py-2.5 px-3 border font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer ${
+                          theme === 'light'
+                            ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-900'
+                            : 'bg-[#111827] border-slate-800 text-white'
+                        }`}
+                      >
+                        <FaUserCircle />
+                        <span>Connexion</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                                {/* Pied du Menu Mobile */}
+                <div
+                  className={`p-3.5 border-t flex items-center justify-between text-[11px] shrink-0 ${
+                    theme === 'light'
+                      ? 'border-slate-200 bg-slate-50 text-slate-600'
+                      : 'border-slate-800 bg-[#050811] text-slate-400'
+                  }`}
+                >
+                  <span>© ESNAs RDC • Agréé ARCA</span>
+                  <div className="flex items-center gap-3 text-sm">
+                    <FaWhatsapp className="text-emerald-500" />
+                    <FaFacebook />
+                    <FaLinkedin />
+                  </div>
+                </div>
+              </MotionDiv>
+            </div>
           )}
         </AnimatePresence>,
         document.body
       )}
+
+      {/* ================= 4. MODALES PLEIN ÉCRAN (THÈME, LANGUE, SIGNALEMENT) ================= */}
+      <ThemeModal
+        isOpen={activeModal === 'theme'}
+        onClose={() => setActiveModal(null)}
+        currentTheme={theme}
+        onSelectTheme={(newTheme) => setTheme(newTheme)}
+      />
+      <LanguageModal
+        isOpen={activeModal === 'language'}
+        onClose={() => setActiveModal(null)}
+        currentLang={language}
+        onSelectLang={(newLang) => setLanguage(newLang)}
+      />
+      <ReportProblemModal
+        isOpen={activeModal === 'report'}
+        onClose={() => setActiveModal(null)}
+      />
     </div>
   );
 }
-
-

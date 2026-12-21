@@ -29,7 +29,8 @@ import {
   FaGlobe,
   FaHeadset,
   FaBug,
-  FaGavel
+  FaGavel, 
+  FaPlusSquare
 } from 'react-icons/fa';
 import { FaWhatsapp } from 'react-icons/fa';
 
@@ -143,6 +144,11 @@ const toggleCategory = (id) => {
       clearInterval(interval);
     };
   }, []);
+
+//   window.dispatchEvent(
+//   new CustomEvent('open-esnas-post-modal', { detail: currentUser })
+// );
+
 
   // Verrouillage du scroll du body quand le menu mobile ou le modal de recherche est ouvert
   useEffect(() => {
@@ -335,7 +341,7 @@ const toggleCategory = (id) => {
                     s
                   </span>
                 </div>
-                <span
+                {/* <span
                   className={`px-1.5 py-0.5 text-[9px] font-black uppercase tracking-widest border ${
                     theme === 'light'
                       ? 'bg-[#CE1126]/10 border-[#CE1126]/30 text-[#CE1126]'
@@ -343,7 +349,7 @@ const toggleCategory = (id) => {
                   }`}
                 >
                   RDC
-                </span>
+                </span> */}
               </MotionDiv>
             </div>
 
@@ -466,7 +472,7 @@ const toggleCategory = (id) => {
                       )}
                     </div>
 
-                    <div className="max-h-[min(60vh,380px)] overflow-y-auto py-1 divide-y divide-slate-800/50">
+                                        <div className="max-h-[min(60vh,380px)] overflow-y-auto py-1 divide-y divide-slate-800/50">
                       {dashboardMenuItems.map((item) => {
                         const Icon = item.icon;
                         const active = isDashboardItemActive(item);
@@ -507,16 +513,35 @@ const toggleCategory = (id) => {
               <button
                 type="button"
                 onClick={(e) => handleNavClick('/login', e)}
-                className="flex items-center gap-1.5 px-3 py-2 bg-[#CE1126] hover:bg-[#a80d1e] text-white text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer"
+                className="hidden flex items-center gap-1.5 px-3 py-2 bg-[#CE1126] hover:bg-[#a80d1e] text-white text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer"
               >
                 <FaUserCircle size={13} />
                 <span>Connexion</span>
               </button>
             )}
+<button
+  type="button"
+  onClick={() => {
+    if (!isAuthenticated) {
+      handleNavClick('/login');
+      return;
+    }
+    window.dispatchEvent(
+      new CustomEvent('open-esnas-post-modal', { detail: currentUser })
+    );
+  }}
+  title="Publier un témoignage (jusqu'à 10 photos)"
+  className="flex items-center gap-1.5 px-3 py-2 bg-[#00A3E0] hover:bg-[#0284c7] text-white text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer"
+>
+  <FaPlusSquare size={13} />
+  <span className="hidden sm:inline">Publier</span>
+</button>
+
           </div>
         </div>
       </div>
     </nav>
+
 
     {/* ================= 2. MODAL DE RECHERCHE PLEIN ÉCRAN (DESKTOP & MOBILE) ================= */}
     {typeof document !== 'undefined' &&

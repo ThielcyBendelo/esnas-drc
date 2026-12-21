@@ -1,25 +1,46 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  FaHome, 
-  FaCalculator, 
-  FaExclamationTriangle, 
-  FaThLarge, 
+import authService from '../services/authService';
+import {
+  FaHome,
+  FaCalculator,
+  FaExclamationTriangle,
+  FaThLarge,
   FaBell,
-  FaUserShield 
+  FaUserShield,
 } from 'react-icons/fa';
 import { useNavigation } from '../contexts/NavigationContext';
 import { useTheme } from '../contexts/ThemeContext';
 
-const NAV_ITEMS = [
+const BASE_NAV_ITEMS = [
   { id: 'home', label: 'Accueil', path: '/', icon: FaHome },
   { id: 'catalogue', label: 'Packs', path: '/packs-micro', icon: FaThLarge },
   { id: 'simulateur', label: 'Devis', path: '/simulateur', icon: FaCalculator },
   { id: 'sinistre', label: 'Sinistre', path: '/declaration-sinistre', icon: FaExclamationTriangle },
   { id: 'notifications', label: 'Notifications', path: '/notifications', icon: FaBell, badge: 3 },
-  { id: 'login', label: 'Profil', path: '/login', icon: FaUserShield },
 ];
+
+function getInitials(user) {
+  const first = String(user?.firstName || user?.FirstName || '').trim();
+  const last = String(user?.lastName || user?.LastName || '').trim();
+  return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase() || 'ES';
+}
+
+function resolveAvatarUrl(rawUrl) {
+  const value = String(rawUrl || '').trim();
+  if (!value) return '';
+  if (/^(https?:|data:|blob:)/i.test(value)) return value;
+  const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/api\/?$/, '');
+  return `${apiBase}${value.startsWith('/') ? '' : '/'}${value}`;
+}
+
+function getDashboardPathByRole(role) {
+  const normalized = String(role || '').toLowerCase();
+  if (normalized.includes('agent') || normalized.includes('courtier')) return '/dashboard/agent';
+  if (normalized.includes('entreprise') || normalized.includes('b2b')) return '/dashboard/entreprise';
+  return '/dashboard';
+}
 
 const BottomLiquidNav = () => {
   const location = useLocation();
@@ -27,19 +48,46 @@ const BottomLiquidNav = () => {
   const { isNavbarOpen } = useNavigation();
   const { theme } = useTheme();
 
+  const [currentUser, setCurrentUser] = useState(() => authService.getCurrentUser() || null);
+  const [avatarError, setAvatarError] = useState(false);
+
+  // Synchronise la session à chaque changement de page ou mise à jour de session
+  useEffect(() => {
+    const user = authService.getCurrentUser();
+    setCurrentUser(user && (user.id || user.UserID || user.email) ? user : null);
+    setAvatarError(false);
+  }, [location.pathname]);
+
   // Masquer la barre sur l'espace Admin
   if (location.pathname.startsWith('/admin') || location.pathname.startsWith('/regions')) {
     return null;
   }
-  
-  // Masquer si le menu mobile est ouvert, ou sur le dashboard / pages d'authentification
+
+  // Masquer si sur le dashboard ou pages d'authentification
   if (
     location.pathname.startsWith('/dashboard') ||
     location.pathname === '/login' ||
-    location.pathname === '/register' 
+    location.pathname === '/register'
   ) {
     return null;
   }
+
+  const isAuthenticated = Boolean(currentUser && (currentUser.id || currentUser.UserID || currentUser.email));
+  const avatarUrl = isAuthenticated
+    ? resolveAvatarUrl(currentUser.avatarUrl || currentUser.AvatarUrl || currentUser.picture)
+    : null;
+  const role = String(currentUser?.role || 'Diaspora');
+  const authProvider = String(currentUser?.authProvider || currentUser?.AuthProvider || 'local').toLowerCase();
+  const dashboardTarget = getDashboardPathByRole(role);
+
+  const handleProfileClick = () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    // Redirige directement vers le dashboard correspondant à son rôle (sans ouvrir de userMenu)
+    navigate(dashboardTarget);
+  };
 
   return (
     <AnimatePresence>
@@ -67,7 +115,8 @@ const BottomLiquidNav = () => {
               }`}
             />
 
-            {NAV_ITEMS.map((item) => {
+            {/* 5 PREMIERS ONGLETS DE NAVIGATION */}
+            {BASE_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive =
                 item.path === '/'
@@ -87,7 +136,6 @@ const BottomLiquidNav = () => {
                         : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  {/* Fond actif rectangulaire avec indicateur supérieur rouge */}
                   {isActive && (
                     <motion.div
                       layoutId="liquidGlassActiveRect"
@@ -112,7 +160,6 @@ const BottomLiquidNav = () => {
                               : 'text-slate-400 group-hover:scale-105 group-hover:text-white'
                         }`}
                       />
-                      {/* Badge compteur de notifications */}
                       {item.badge > 0 && (
                         <span
                           className={`absolute -top-1.5 -right-2 flex h-3.5 min-w-[14px] items-center justify-center rounded-full px-1 text-[8px] font-black leading-none ${
@@ -134,10 +181,75 @@ const BottomLiquidNav = () => {
                 </button>
               );
             })}
-          </nav>
-        </motion.div>
-      )}
-    </AnimatePresence>
+
+            {/* 6ÈME ONGLET : AVATAR GOOGLE / SESSION & RÔLE -> REDIRECTION DIRECTE DASHBOARD */}
+            <button
+              type="button"
+              onClick={handleProfileClick}
+              title={
+                isAuthenticated
+                  ? `Accéder au Dashboard (${role}${authProvider === 'google' ? ' · Google' : ''})`
+                  : 'Se connecter'
+              }
+              className={`relative flex-1 flex flex-col items-center justify-center py-2 px-0.5 rounded-none transition-colors duration-200 focus:outline-none group ${
+                location.pathname === '/login'
+                  ? 'text-white !text-white'
+                  : theme === 'light'
+                    ? 'text-slate-600 hover:text-slate-950'
+                    : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              {isAuthenticated ? (
+                <div className="relative z-10 flex flex-col items-center gap-1">
+                  {/* Photo Avatar Google ou Initiales */}
+                  <div className="relative">
+                    {avatarUrl && !avatarError ? (
+                      <img
+                        src={avatarUrl}
+                        alt={currentUser.firstName || 'Avatar'}
+                        onError={() => setAvatarError(true)}
+                        referrerPolicy="no-referrer"
+                        className="h-5 w-5 rounded-full object-cover border border-[#00A3E0]"
+                      />
+                    ) : (
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#CE1126] text-[9px] font-black text-white !text-white border border-white/20">
+                        {getInitials(currentUser)}
+                      </span>
+                    )}
+
+                    {/* Pastille indicatrice Compte Google / Rôle actif */}
+                    <span
+                      className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-1 ring-[#090d16] ${
+                      authProvider === 'google' ? 'bg-[#00A3E0]' : 'bg-emerald-500'
+                    }`}
+                  />
+                </div>
+
+                {/* Libellé dynamique : Rôle (ex: Diaspora, Admin...) */}
+                <span className="text-[8.5px] font-black uppercase tracking-tight leading-none truncate max-w-[54px]">
+                  {role}
+                </span>
+              </div>
+            ) : (
+              <div className="relative z-10 flex flex-col items-center gap-1">
+                <FaUserShield
+                  size={15}
+                  className={
+                    theme === 'light'
+                      ? 'text-slate-600 group-hover:text-slate-950'
+                      : 'text-slate-400 group-hover:text-white'
+                  }
+                />
+                <span className="text-[8.5px] font-black uppercase tracking-tight leading-none">
+                  Profil
+                </span>
+              </div>
+            )}
+          </button>
+        </nav>
+      </motion.div>
+    )}
+  </AnimatePresence>
   );
 };
 

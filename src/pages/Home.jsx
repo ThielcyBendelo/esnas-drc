@@ -4,6 +4,8 @@ import { AnimatePresence, motion as Motion } from 'framer-motion';
 import NavbarSecured from '../components/NavbarSecured';
 // import Footer from '../components/Footer';
 // import ProtectionsModal from '../components/ProtectionsModal';
+import EsnasFeedSection from '../components/EsnasFeedSection'; // <--- 1. AJOUTEZ CET IMPORT
+
 import {
   FaShieldAlt,
   FaArrowRight,
@@ -467,6 +469,7 @@ const products = [
 
         </div>
       </section>
+       <EsnasFeedSection />
     </div>
   );
 }
